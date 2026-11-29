@@ -25,6 +25,17 @@ final class Visits {
         return saved.contains(VISIT, CompoundTag.TAG_COMPOUND) ? saved.getCompound(VISIT) : null;
     }
 
+    static void setData(ServerPlayer player, CompoundTag visit) {
+        player.getPersistentData().put(VISIT, visit);
+    }
+
+    @Nullable
+    static ServerLevel base(ServerPlayer player, CompoundTag visit) {
+        ResourceKey<Level> dimension = ResourceKey.create(Registries.DIMENSION,
+                ResourceLocation.parse(visit.getString("dimension")));
+        return player.serverLevel().getServer().getLevel(dimension);
+    }
+
     static void upload(ServerPlayer player, BlockPos computer) {
         ServerLevel base = player.serverLevel();
         ServerLevel interior = base.getServer().getLevel(INTERIOR);
@@ -41,11 +52,19 @@ final class Visits {
         visit.putDouble("z", player.getZ());
         visit.putFloat("yaw", player.getYRot());
         visit.putFloat("pitch", player.getXRot());
-        player.getPersistentData().put(VISIT, visit);
+        if (!BodyInventory.leaveBody(player, visit)) {
+            return;
+        }
+        setData(player, visit);
         player.stopRiding();
         player.getAbilities().flying = false;
         player.onUpdateAbilities();
         player.teleportTo(interior, entry.getX() + 0.5, entry.getY(), entry.getZ() + 0.5, 180, 0);
+        if (player.serverLevel() != interior) {
+            BodyInventory.restore(player, base, visit);
+            player.getPersistentData().remove(VISIT);
+            return;
+        }
         player.setDeltaMovement(Vec3.ZERO);
         player.fallDistance = 0;
     }
@@ -69,16 +88,18 @@ final class Visits {
         if (visit == null) {
             return;
         }
-        ResourceKey<Level> dimension = ResourceKey.create(Registries.DIMENSION,
-                ResourceLocation.parse(visit.getString("dimension")));
-        ServerLevel base = player.serverLevel().getServer().getLevel(dimension);
+        ServerLevel base = base(player, visit);
         if (base == null) {
             return;
         }
         player.teleportTo(base, visit.getDouble("x"), visit.getDouble("y"), visit.getDouble("z"),
                 visit.getFloat("yaw"), visit.getFloat("pitch"));
+        if (player.serverLevel() != base) {
+            return;
+        }
         player.setDeltaMovement(Vec3.ZERO);
         player.fallDistance = 0;
+        BodyInventory.restore(player, base, visit);
         player.getPersistentData().remove(VISIT);
     }
 }
