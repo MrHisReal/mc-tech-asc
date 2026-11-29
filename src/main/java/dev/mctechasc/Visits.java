@@ -29,13 +29,6 @@ final class Visits {
         player.getPersistentData().put(VISIT, visit);
     }
 
-    @Nullable
-    static ServerLevel base(ServerPlayer player, CompoundTag visit) {
-        ResourceKey<Level> dimension = ResourceKey.create(Registries.DIMENSION,
-                ResourceLocation.parse(visit.getString("dimension")));
-        return player.serverLevel().getServer().getLevel(dimension);
-    }
-
     static void upload(ServerPlayer player, BlockPos computer) {
         ServerLevel base = player.serverLevel();
         ServerLevel interior = base.getServer().getLevel(INTERIOR);
