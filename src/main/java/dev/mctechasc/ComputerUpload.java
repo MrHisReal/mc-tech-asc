@@ -27,6 +27,7 @@ public class ComputerUpload {
         ITEMS.register(bus);
         bus.addListener(ComputerUpload::creativeItems);
         NeoForge.EVENT_BUS.addListener(Visits::useLogout);
+        NeoForge.EVENT_BUS.addListener(BaseLamp::leverChanged);
     }
 
     private static void creativeItems(BuildCreativeModeTabContentsEvent event) {
