@@ -50,6 +50,7 @@ public class ComputerUpload {
         NeoForge.EVENT_BUS.addListener(BodyInventory::respawn);
         bus.addListener(ComputerUpload::creativeItems);
         NeoForge.EVENT_BUS.addListener(Visits::useLogout);
+        NeoForge.EVENT_BUS.addListener(BaseLamp::leverChanged);
     }
 
     private static void creativeItems(BuildCreativeModeTabContentsEvent event) {

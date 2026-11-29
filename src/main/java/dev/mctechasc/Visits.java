@@ -83,6 +83,13 @@ final class Visits {
         leave(player);
     }
 
+    @Nullable
+    static ServerLevel base(ServerPlayer player, CompoundTag visit) {
+        ResourceKey<Level> dimension = ResourceKey.create(Registries.DIMENSION,
+                ResourceLocation.parse(visit.getString("dimension")));
+        return player.serverLevel().getServer().getLevel(dimension);
+    }
+
     static void leave(ServerPlayer player) {
         CompoundTag visit = data(player);
         if (visit == null) {
