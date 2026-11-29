@@ -1,0 +1,84 @@
+package dev.mctechasc;
+
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+
+final class Visits {
+    static final ResourceKey<Level> INTERIOR = ResourceKey.create(Registries.DIMENSION,
+            ResourceLocation.fromNamespaceAndPath(ComputerUpload.ID, "interior"));
+    private static final String VISIT = "mctechasc:visit";
+
+    @Nullable
+    static CompoundTag data(ServerPlayer player) {
+        CompoundTag saved = player.getPersistentData();
+        return saved.contains(VISIT, CompoundTag.TAG_COMPOUND) ? saved.getCompound(VISIT) : null;
+    }
+
+    static void upload(ServerPlayer player, BlockPos computer) {
+        ServerLevel base = player.serverLevel();
+        ServerLevel interior = base.getServer().getLevel(INTERIOR);
+        if (interior == null || base == interior || data(player) != null) {
+            return;
+        }
+        BlockPos entry = RoomDirectory.entry(interior, base, computer);
+        CompoundTag visit = new CompoundTag();
+        visit.putString("dimension", base.dimension().location().toString());
+        visit.putLong("computer", computer.asLong());
+        visit.putLong("room", entry.asLong());
+        visit.putDouble("x", player.getX());
+        visit.putDouble("y", player.getY());
+        visit.putDouble("z", player.getZ());
+        visit.putFloat("yaw", player.getYRot());
+        visit.putFloat("pitch", player.getXRot());
+        player.getPersistentData().put(VISIT, visit);
+        player.stopRiding();
+        player.getAbilities().flying = false;
+        player.onUpdateAbilities();
+        player.teleportTo(interior, entry.getX() + 0.5, entry.getY(), entry.getZ() + 0.5, 180, 0);
+        player.setDeltaMovement(Vec3.ZERO);
+        player.fallDistance = 0;
+    }
+
+    static void useLogout(PlayerInteractEvent.RightClickBlock event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.level().dimension() != INTERIOR) {
+            return;
+        }
+        CompoundTag visit = data(player);
+        if (visit == null || !event.getPos().equals(Interior.logoutButton(BlockPos.of(visit.getLong("room"))))
+                || !player.level().getBlockState(event.getPos()).is(Blocks.STONE_BUTTON)) {
+            return;
+        }
+        event.setCanceled(true);
+        event.setCancellationResult(InteractionResult.SUCCESS);
+        leave(player);
+    }
+
+    static void leave(ServerPlayer player) {
+        CompoundTag visit = data(player);
+        if (visit == null) {
+            return;
+        }
+        ResourceKey<Level> dimension = ResourceKey.create(Registries.DIMENSION,
+                ResourceLocation.parse(visit.getString("dimension")));
+        ServerLevel base = player.serverLevel().getServer().getLevel(dimension);
+        if (base == null) {
+            return;
+        }
+        player.teleportTo(base, visit.getDouble("x"), visit.getDouble("y"), visit.getDouble("z"),
+                visit.getFloat("yaw"), visit.getFloat("pitch"));
+        player.setDeltaMovement(Vec3.ZERO);
+        player.fallDistance = 0;
+        player.getPersistentData().remove(VISIT);
+    }
+}

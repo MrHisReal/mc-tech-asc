@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "mctechasc:block/computer" },
+    "facing=east": { "model": "mctechasc:block/computer", "y": 90 },
+    "facing=south": { "model": "mctechasc:block/computer", "y": 180 },
+    "facing=west": { "model": "mctechasc:block/computer", "y": 270 }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "mctechasc:block/computer_front",
+    "side": "mctechasc:block/computer_side",
+    "top": "mctechasc:block/computer_top"
+  }
+}
