@@ -1,1 +1,5 @@
-{"block.mctechasc.computer": "Computer"}
+{
+  "block.mctechasc.computer": "Computer",
+  "block.mctechasc.circuit_panel": "Circuit Panel",
+  "subtitles.mctechasc.interior_fan": "Computer fan hums"
+}

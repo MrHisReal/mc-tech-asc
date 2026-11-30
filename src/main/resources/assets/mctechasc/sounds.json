@@ -1,0 +1,6 @@
+{
+  "interior_fan": {
+    "subtitle": "subtitles.mctechasc.interior_fan",
+    "sounds": ["mctechasc:interior_fan"]
+  }
+}
