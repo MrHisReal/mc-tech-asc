@@ -64,7 +64,7 @@ final class Interior {
         level.setBlockAndUpdate(lever, Blocks.LEVER.defaultBlockState()
                 .setValue(FaceAttachedHorizontalDirectionalBlock.FACE, AttachFace.WALL)
                 .setValue(HorizontalDirectionalBlock.FACING, Direction.WEST));
-        sign(level, lever.above(), Direction.WEST, "Base lamp");
+        level.setBlockAndUpdate(lever.above(), ComputerUpload.LAMP_DISPLAY.get().defaultBlockState());
     }
 
     static void upgradeRoomSurfaces(ServerLevel level, BlockPos entry) {

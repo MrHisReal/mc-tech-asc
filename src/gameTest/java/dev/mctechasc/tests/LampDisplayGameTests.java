@@ -1,14 +1,12 @@
 package dev.mctechasc.tests;
 
-import java.util.Arrays;
-import java.util.stream.Collectors;
+import dev.mctechasc.LampDisplayEntity;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -17,9 +15,28 @@ import static dev.mctechasc.tests.CableTestFixture.*;
 
 @GameTestHolder("mctechasc_tests")
 @PrefixGameTestTemplate(false)
-public class LampSignGameTests {
+public class LampDisplayGameTests {
     @GameTest(template = "cable_room")
-    public static void signAndLeverFollowCutAndReroutedCableOnReturn(GameTestHelper test) {
+    public static void returningVisitReplacesOldSignInPlace(GameTestHelper test) {
+        var player = placeComputer(test);
+        enterRoom(test, player);
+        var lever = roomControl(player, Blocks.LEVER);
+        var interior = player.serverLevel();
+        flipLever(player);
+        interior.setBlockAndUpdate(lever.above(), Blocks.DARK_OAK_WALL_SIGN.defaultBlockState()
+                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
+        logOut(test, player);
+        enterRoom(test, player);
+        test.assertTrue(BuiltInRegistries.BLOCK.getKey(interior.getBlockState(lever.above()).getBlock())
+                .toString().equals("mctechasc:lamp_display"), "Expected a recessed display at the old sign position");
+        test.assertTrue(interior.getBlockState(lever).getValue(BlockStateProperties.POWERED),
+                "Refreshing a saved room must preserve its ON command");
+        logOut(test, player);
+        test.succeed();
+    }
+
+    @GameTest(template = "cable_room")
+    public static void wallAndLeverFollowCutAndReroutedCableOnReturn(GameTestHelper test) {
         var player = placeComputer(test);
         test.setBlock(COMPUTER.east(4), Blocks.REDSTONE_LAMP);
         for (int x = 1; x <= 3; x++) {
@@ -28,6 +45,7 @@ public class LampSignGameTests {
         enterRoom(test, player);
         assertControls(test, player, "Lamp 4 blocks east", false);
         flipLever(player);
+        assertControls(test, player, "Lamp 4 blocks east", true);
         logOut(test, player);
         test.setBlock(COMPUTER.east(2), Blocks.AIR);
         assertLamp(test, ADJACENT_LAMP, true);
@@ -50,7 +68,7 @@ public class LampSignGameTests {
     }
 
     @GameTest(template = "cable_room")
-    public static void bentRunSignShowsAllThreeWorldOffsets(GameTestHelper test) {
+    public static void bentRunDisplayShowsAllThreeWorldOffsets(GameTestHelper test) {
         var player = placeComputer(test);
         var bend = COMPUTER.east(2);
         test.setBlock(COMPUTER.east(), cable());
@@ -58,7 +76,7 @@ public class LampSignGameTests {
         test.setBlock(bend.south(), cable());
         test.setBlock(bend.south().above(), Blocks.REDSTONE_LAMP);
         enterRoom(test, player);
-        assertControls(test, player, "2 east 1 south 1 up", false);
+        assertControls(test, player, "Lamp 2 east, 1 south, 1 up", false);
         test.succeed();
     }
 
@@ -67,6 +85,25 @@ public class LampSignGameTests {
         var player = placeComputer(test);
         test.setBlock(COMPUTER, test.getBlockState(COMPUTER).setValue(BlockStateProperties.POWERED, true));
         enterRoom(test, player);
+        assertControls(test, player, "No cabled lamp", true);
+        test.succeed();
+    }
+
+    @GameTest(template = "cable_room")
+    public static void occupiedReadoutFollowsCommandEvenWithIndependentlyLitLamp(GameTestHelper test) {
+        var player = placeComputer(test);
+        var lamp = COMPUTER.east(3);
+        test.setBlock(lamp, Blocks.REDSTONE_LAMP);
+        test.setBlock(lamp.east(), Blocks.REDSTONE_BLOCK);
+        test.setBlock(COMPUTER.east(), cable());
+        test.setBlock(COMPUTER.east(2), cable());
+        enterRoom(test, player);
+        assertLamp(test, lamp, true);
+        assertControls(test, player, "Lamp 3 blocks east", false);
+        test.setBlock(COMPUTER, test.getBlockState(COMPUTER).setValue(BlockStateProperties.POWERED, true));
+        assertControls(test, player, "Lamp 3 blocks east", true);
+        test.setBlock(COMPUTER.east(2), Blocks.AIR);
+        assertLamp(test, lamp, true);
         assertControls(test, player, "No cabled lamp", true);
         test.succeed();
     }
@@ -121,10 +158,11 @@ public class LampSignGameTests {
         var lever = roomControl(player, Blocks.LEVER);
         test.assertTrue(interior.getBlockState(lever).getValue(BlockStateProperties.POWERED) == powered,
                 "Lever should show the computer's commanded state");
-        var sign = (SignBlockEntity) interior.getBlockEntity(lever.above());
-        test.assertTrue(sign != null, "Expected a sign above the lever");
-        String text = Arrays.stream(sign.getFrontText().getMessages(false))
-                .map(Component::getString).filter(line -> !line.isBlank()).collect(Collectors.joining(" "));
-        test.assertTrue(text.equals("Base lamp " + endpoint), "Unexpected lamp sign: " + text);
+        var display = (LampDisplayEntity) interior.getBlockEntity(lever.above());
+        test.assertTrue(display != null, "Expected a display above the lever");
+        var readout = display.readout();
+        test.assertTrue(readout.title().getString().equals("Base lamp"), "Expected the Base lamp heading");
+        test.assertTrue(readout.command().getString().equals(powered ? "ON" : "OFF"), "Unexpected command row");
+        test.assertTrue(readout.destination().getString().equals(endpoint), "Unexpected destination: " + readout.destination().getString());
     }
 }

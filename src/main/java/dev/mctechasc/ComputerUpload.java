@@ -9,6 +9,7 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -27,6 +28,11 @@ public class ComputerUpload {
     public static final String ID = "mctechasc";
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ID);
+    private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ID);
+    static final DeferredBlock<LampDisplayBlock> LAMP_DISPLAY = BLOCKS.registerBlock("lamp_display", LampDisplayBlock::new,
+            BlockBehaviour.Properties.of().strength(2.0F).sound(SoundType.METAL).noOcclusion());
+    static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LampDisplayEntity>> LAMP_DISPLAY_ENTITY =
+            BLOCK_ENTITIES.register("lamp_display", () -> BlockEntityType.Builder.of(LampDisplayEntity::new, LAMP_DISPLAY.get()).build(null));
     private static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, ID);
     static final DeferredHolder<SoundEvent, SoundEvent> INTERIOR_FAN =
             SOUNDS.register("interior_fan", SoundEvent::createVariableRangeEvent);
@@ -54,6 +60,7 @@ public class ComputerUpload {
 
     public ComputerUpload(IEventBus bus) {
         BLOCKS.register(bus);
+        BLOCK_ENTITIES.register(bus);
         ITEMS.register(bus);
         SOUNDS.register(bus);
         ENTITIES.register(bus);
