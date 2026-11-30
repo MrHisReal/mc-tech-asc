@@ -9,6 +9,8 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -16,6 +18,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -50,6 +53,29 @@ final class OccupantBody extends PathfinderMob {
     @Nullable
     UUID ownerId() {
         return entityData.get(OWNER).orElse(null);
+    }
+
+    @Nullable
+    private ServerPlayer occupant() {
+        if (!(level() instanceof ServerLevel base) || ownerId() == null || isRemoved()) {
+            return null;
+        }
+        ServerPlayer player = base.getServer().getPlayerList().getPlayer(ownerId());
+        CompoundTag visit = player == null ? null : Visits.data(player);
+        return visit != null && visit.hasUUID("body") && getUUID().equals(visit.getUUID("body")) ? player : null;
+    }
+
+    @Override
+    protected InteractionResult mobInteract(Player observer, InteractionHand hand) {
+        if (level().isClientSide) {
+            return InteractionResult.SUCCESS;
+        }
+        ServerPlayer occupant = occupant();
+        if (occupant == null || observer == occupant) {
+            return InteractionResult.PASS;
+        }
+        Visits.leave(occupant);
+        return InteractionResult.CONSUME;
     }
 
     @Override
