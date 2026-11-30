@@ -69,6 +69,7 @@ final class RoomDirectory extends SavedData {
         if (room.contains("entry")) {
             entry = BlockPos.of(room.getLong("entry"));
             if (!room.getBoolean("rebuild")) {
+                Interior.upgradeRoomSurfaces(interior, entry);
                 return entry;
             }
         } else if (directory.rooms.contains(address, Tag.TAG_LONG)) {

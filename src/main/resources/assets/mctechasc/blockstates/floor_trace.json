@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "axis=x": {"model": "mctechasc:block/floor_trace", "y": 90},
+    "axis=y": {"model": "mctechasc:block/floor_trace"},
+    "axis=z": {"model": "mctechasc:block/floor_trace"}
+  }
+}

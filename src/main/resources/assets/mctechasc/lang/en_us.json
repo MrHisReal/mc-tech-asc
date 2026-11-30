@@ -20,5 +20,8 @@
   "display.mctechasc.down": "down",
   "block.mctechasc.cable": "Cable",
   "block.mctechasc.circuit_panel": "Circuit Panel",
+  "block.mctechasc.floor_trace": "Floor Trace",
+  "block.mctechasc.trace_elbow": "Lit Trace Elbow",
+  "block.mctechasc.logout_plate": "Log out Mounting Plate",
   "subtitles.mctechasc.interior_fan": "Computer fan hums"
 }
