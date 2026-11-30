@@ -63,7 +63,8 @@ public class RoomTraceGameTests {
         var leverSupport = room.getBlockState(lever.east());
         flipLever(player);
         logOut(test, player);
-        restoreLegacySurfaces(room, entry);
+        restoreLegacyRoom(test, room, entry);
+        room.setBlockAndUpdate(entry.below().north(), Blocks.BRICKS.defaultBlockState());
         room.setBlockAndUpdate(entry.south(), Blocks.GOLD_BLOCK.defaultBlockState());
         enterRoom(test, player);
         test.assertTrue(player.blockPosition().equals(entry), "Expected the same saved room");
@@ -74,11 +75,17 @@ public class RoomTraceGameTests {
         test.assertTrue(room.getBlockState(lever).getValue(BlockStateProperties.POWERED)
                 && room.getBlockState(lever.east()).equals(leverSupport), "Expected the powered lever on its support");
         test.assertTrue(room.getBlockState(entry.south()).is(Blocks.GOLD_BLOCK), "Expected the visitor's block");
+        test.assertTrue(room.getBlockState(entry.below().north()).is(Blocks.BRICKS), "Expected the visitor's floor");
+        room.setBlockAndUpdate(entry.below(), Blocks.SMOOTH_QUARTZ.defaultBlockState());
+        logOut(test, player);
+        enterRoom(test, player);
+        test.assertTrue(room.getBlockState(entry.below()).is(Blocks.SMOOTH_QUARTZ), "Migration should run once");
         logOut(test, player);
         test.succeed();
     }
 
-    private static void restoreLegacySurfaces(ServerLevel room, BlockPos entry) {
+    private static void restoreLegacyRoom(GameTestHelper test, ServerLevel room, BlockPos entry) {
+        LegacyRoomSave.load(room, test.getLevel(), test.absolutePos(COMPUTER), entry);
         var floor = entry.below();
         var bend = floor.north(6);
         for (int step = 0; step < 6; step++) {
@@ -101,7 +108,7 @@ public class RoomTraceGameTests {
         var room = player.serverLevel();
         var entry = player.blockPosition();
         flipLever(player);
-        restoreLegacySurfaces(room, entry);
+        restoreLegacyRoom(test, room, entry);
         player.teleportTo(player.getX(), player.getY(), player.getZ() - 3);
         var resumed = player.position();
         NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedInEvent(player));
@@ -114,6 +121,21 @@ public class RoomTraceGameTests {
         test.assertTrue(player.serverLevel() == test.getLevel() && player.position().equals(origin)
                 && player.getYRot() == -85 && player.getXRot() == 27,
                 "Expected the original return position and facing");
+        test.succeed();
+    }
+
+    @GameTest(template = "cable_room")
+    public static void visitorCanKeepQuartzOnTheTraceThroughLoginAndReentry(GameTestHelper test) {
+        var player = placeComputer(test);
+        enterRoom(test, player);
+        var floor = player.blockPosition().below();
+        var room = player.serverLevel();
+        room.setBlockAndUpdate(floor, Blocks.SMOOTH_QUARTZ.defaultBlockState());
+        NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedInEvent(player));
+        test.assertTrue(room.getBlockState(floor).is(Blocks.SMOOTH_QUARTZ), "Login should preserve the visitor's quartz");
+        logOut(test, player);
+        enterRoom(test, player);
+        test.assertTrue(room.getBlockState(floor).is(Blocks.SMOOTH_QUARTZ), "Reentry should preserve the visitor's quartz");
         test.succeed();
     }
 

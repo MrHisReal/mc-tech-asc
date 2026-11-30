@@ -1,30 +1,24 @@
 {
   "parent": "minecraft:block/block",
-  "textures": {"particle": "#jacket", "jacket": "mctechasc:block/cable", "end": "mctechasc:block/cable_end"},
-  "elements": [
-    {
-      "from": [5, 5, 0],
-      "to": [11, 11, 16],
-      "faces": {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#end"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#end"},
-        "east": {"uv": [3, 0, 16, 16], "texture": "#jacket"},
-        "west": {"uv": [3, 0, 16, 16], "texture": "#jacket"},
-        "up": {"uv": [3, 0, 16, 16], "texture": "#jacket", "rotation": 90},
-        "down": {"uv": [3, 0, 16, 16], "texture": "#jacket", "rotation": 90}
-      }
+  "loader": "neoforge:composite",
+  "textures": {"particle": "mctechasc:block/cable"},
+  "children": {
+    "jacket": {
+      "parent": "minecraft:block/block",
+      "textures": {"particle": "#jacket", "jacket": "mctechasc:block/cable", "end": "mctechasc:block/cable_end"},
+      "elements": [{
+        "from": [5, 5, 0],
+        "to": [11, 11, 16],
+        "faces": {
+          "north": {"uv": [0, 0, 16, 16], "texture": "#end"},
+          "south": {"uv": [0, 0, 16, 16], "texture": "#end"},
+          "east": {"uv": [3, 0, 16, 16], "texture": "#jacket"},
+          "west": {"uv": [3, 0, 16, 16], "texture": "#jacket"},
+          "up": {"uv": [3, 0, 16, 16], "texture": "#jacket", "rotation": 90},
+          "down": {"uv": [3, 0, 16, 16], "texture": "#jacket", "rotation": 90}
+        }
+      }]
     },
-    {
-      "from": [4, 4, 1],
-      "to": [12, 12, 3],
-      "faces": {
-        "north": {"uv": [0, 2, 2, 14], "texture": "#jacket"},
-        "south": {"uv": [0, 2, 2, 14], "texture": "#jacket"},
-        "east": {"uv": [0, 2, 2, 14], "texture": "#jacket"},
-        "west": {"uv": [0, 2, 2, 14], "texture": "#jacket"},
-        "up": {"uv": [0, 2, 2, 14], "texture": "#jacket", "rotation": 90},
-        "down": {"uv": [0, 2, 2, 14], "texture": "#jacket", "rotation": 90}
-      }
-    }
-  ]
+    "collar": {"parent": "mctechasc:block/cable_collar"}
+  }
 }
