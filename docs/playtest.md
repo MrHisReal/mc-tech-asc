@@ -1,5 +1,17 @@
 # Computer upload playtest
 
+## First cable connection
+
+In a fresh Creative world on Minecraft 1.21.1 with NeoForge 21.1.217, the player placed a computer facing west, a lamp directly north, and a second lamp four blocks east. Three cable blocks connected the back of the computer to the eastern lamp.
+
+| Player action | Observed in the client |
+| --- | --- |
+| Enter through the screen with both lamps dark. | The sign read **Base lamp** and **Lamp 4 blocks east**. The lever was off. [Connected sign](playtest/cable-connected.png) |
+| Flip the lever on and log out. | Both lamps lit. [Powered lamps at the base](playtest/cable-powered.png) |
+| Break the middle segment and re-enter. | The eastern lamp went dark and the northern lamp stayed lit. The lever remained on and the sign read **No cabled lamp**. [Sign after the cut](playtest/cable-cut.png) |
+| Log out, replace the segment, and enter again. | The eastern lamp relit before the player entered. The same room again showed **Lamp 4 blocks east**. |
+| Switch the lever off and log out. | Both lamps went dark. |
+
 ## First visit and interruptions
 
 The runs used Minecraft 1.21.1, NeoForge 21.1.217, and Java 21 in dedicated Prism Launcher instances. A temporary driver operated the clients' normal movement, Use, and mining controls. The observer joined the host's world over loopback. Each interruption run started with 20 health, an iron pickaxe with 37 durability used in slot 1, and seven redstone dust in slot 2.

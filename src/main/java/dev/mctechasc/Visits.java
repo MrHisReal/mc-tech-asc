@@ -37,6 +37,7 @@ final class Visits {
             return;
         }
         BlockPos entry = RoomDirectory.entry(interior, base, computer);
+        BaseLamp.refreshControls(interior, entry, base, computer);
         CompoundTag visit = new CompoundTag();
         visit.putString("dimension", base.dimension().location().toString());
         visit.putLong("computer", computer.asLong());
@@ -86,6 +87,12 @@ final class Visits {
         return BlockPos.of(visit.getLong("computer"));
     }
 
+    @Nullable
+    static CompoundTag visitTo(ServerPlayer player, ServerLevel base, BlockPos pos) {
+        CompoundTag visit = data(player);
+        return visit != null && pos.equals(computer(visit)) && base == base(player, visit) ? visit : null;
+    }
+
     static Vec3 origin(CompoundTag visit) {
         return new Vec3(visit.getDouble("x"), visit.getDouble("y"), visit.getDouble("z"));
     }
@@ -124,8 +131,7 @@ final class Visits {
             RoomDirectory.computerRemoved(interior, base, pos);
         }
         for (ServerPlayer player : base.getServer().getPlayerList().getPlayers()) {
-            CompoundTag visit = data(player);
-            if (visit != null && pos.equals(computer(visit)) && base == base(player, visit)) {
+            if (visitTo(player, base, pos) != null) {
                 leaveBrokenComputer(player, pos);
             }
         }
@@ -136,9 +142,14 @@ final class Visits {
         if (visit != null && player.level().dimension() == INTERIOR) {
             ServerLevel base = base(player, visit);
             BlockPos computer = computer(visit);
-            if (base != null && (RoomDirectory.generation(player.serverLevel(), base, computer) != visit.getLong("generation")
-                    || !base.getBlockState(computer).is(ComputerUpload.COMPUTER.get()))) {
+            if (base == null) {
+                return;
+            }
+            if (RoomDirectory.generation(player.serverLevel(), base, computer) != visit.getLong("generation")
+                    || !base.getBlockState(computer).is(ComputerUpload.COMPUTER.get())) {
                 leaveBrokenComputer(player, computer);
+            } else {
+                BaseLamp.refreshControls(player.serverLevel(), entry(visit), base, computer);
             }
         }
     }

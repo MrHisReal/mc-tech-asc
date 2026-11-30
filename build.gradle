@@ -7,13 +7,22 @@ version = '0.1.0'
 group = 'dev.mctechasc'
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
+sourceSets { gameTest }
+
 neoForge {
     version = '21.1.217'
-    runs {
-        client { client() }
-        server { server() }
-    }
+    addModdingDependenciesTo(sourceSets.gameTest)
     mods {
         mctechasc { sourceSet(sourceSets.main) }
+        mctechasc_tests { sourceSet(sourceSets.gameTest) }
+    }
+    runs {
+        client { client(); loadedMods = [mods.mctechasc] }
+        server { server(); loadedMods = [mods.mctechasc] }
+        gameTestServer {
+            type = 'gameTestServer'
+            sourceSet = sourceSets.gameTest
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'mctechasc_tests'
+        }
     }
 }
