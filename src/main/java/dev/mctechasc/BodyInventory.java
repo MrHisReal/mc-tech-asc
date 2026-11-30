@@ -72,6 +72,7 @@ final class BodyInventory {
     static void login(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             updateTicket(player, true);
+            Visits.checkReturningVisit(player);
         }
     }
 

@@ -21,14 +21,45 @@ final class RoomDirectory extends SavedData {
         this.rooms = rooms;
     }
 
-    static BlockPos entry(ServerLevel interior, ServerLevel base, BlockPos computer) {
-        RoomDirectory directory = interior.getDataStorage().computeIfAbsent(FACTORY, "mctechasc_rooms");
-        String address = base.dimension().location() + "/" + computer.asLong();
-        if (directory.rooms.contains(address, Tag.TAG_COMPOUND)) {
-            return BlockPos.of(directory.rooms.getCompound(address).getLong("entry"));
+    private static RoomDirectory get(ServerLevel interior) {
+        return interior.getDataStorage().computeIfAbsent(FACTORY, "mctechasc_rooms");
+    }
+
+    private static String address(ServerLevel base, BlockPos computer) {
+        return base.dimension().location() + "/" + computer.asLong();
+    }
+
+    static long generation(ServerLevel interior, ServerLevel base, BlockPos computer) {
+        return get(interior).rooms.getCompound(address(base, computer)).getLong("generation");
+    }
+
+    static void computerRemoved(ServerLevel interior, ServerLevel base, BlockPos computer) {
+        RoomDirectory directory = get(interior);
+        String address = address(base, computer);
+        if (!directory.rooms.contains(address)) {
+            return;
         }
-        BlockPos entry;
+        CompoundTag room = directory.rooms.getCompound(address);
         if (directory.rooms.contains(address, Tag.TAG_LONG)) {
+            room.putLong("entry", directory.rooms.getLong(address));
+        }
+        room.putLong("generation", room.getLong("generation") + 1);
+        room.putBoolean("rebuild", true);
+        directory.rooms.put(address, room);
+        directory.setDirty();
+    }
+
+    static BlockPos entry(ServerLevel interior, ServerLevel base, BlockPos computer) {
+        RoomDirectory directory = get(interior);
+        String address = address(base, computer);
+        CompoundTag room = directory.rooms.getCompound(address);
+        BlockPos entry;
+        if (room.contains("entry")) {
+            entry = BlockPos.of(room.getLong("entry"));
+            if (!room.getBoolean("rebuild")) {
+                return entry;
+            }
+        } else if (directory.rooms.contains(address, Tag.TAG_LONG)) {
             // Early scaffold rooms stored only a position. Rebuild them in place.
             entry = BlockPos.of(directory.rooms.getLong(address));
         } else {
@@ -36,8 +67,8 @@ final class RoomDirectory extends SavedData {
             entry = new BlockPos(4 + (index % 4096) * 64, 64, 12 + (index / 4096) * 64);
         }
         Interior.build(interior, entry);
-        CompoundTag room = new CompoundTag();
         room.putLong("entry", entry.asLong());
+        room.remove("rebuild");
         directory.rooms.put(address, room);
         directory.setDirty();
         return entry;

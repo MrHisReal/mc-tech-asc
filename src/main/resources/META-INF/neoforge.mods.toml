@@ -8,6 +8,9 @@ version="0.1.0"
 displayName="Computer Upload"
 description="Step inside a computer at your base."
 
+[[mixins]]
+config="mctechasc.mixins.json"
+
 [[dependencies.mctechasc]]
 modId="neoforge"
 type="required"

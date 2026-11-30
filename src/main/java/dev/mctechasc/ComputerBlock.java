@@ -3,6 +3,7 @@ package dev.mctechasc;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -40,6 +41,25 @@ public class ComputerBlock extends HorizontalDirectionalBlock {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, POWERED);
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState replacement, boolean moving) {
+        super.onRemove(state, level, pos, replacement, moving);
+        if (level instanceof ServerLevel base && !replacement.is(this)) {
+            if (state.getValue(POWERED)) {
+                BaseLamp.retainLitLamps(base, pos);
+            }
+            Visits.computerRemoved(base, pos);
+        }
+    }
+
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moving) {
+        super.onPlace(state, level, pos, old, moving);
+        if (level instanceof ServerLevel base && !old.is(this)) {
+            BaseLamp.reconnectLamps(base, pos);
+        }
     }
 
     @Override
