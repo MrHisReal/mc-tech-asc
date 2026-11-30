@@ -52,6 +52,18 @@ final class CableBlock extends Block {
                 ? Connection.JACKET : Connection.NONE;
     }
 
+    // Lighting workers can query a chunk before its neighbors are available.
+    // Every arrangement of the narrow jacket leaves a path for light.
+    @Override
+    protected boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
+        return true;
+    }
+
+    @Override
+    protected VoxelShape getOcclusionShape(BlockState state, BlockGetter level, BlockPos pos) {
+        return Shapes.empty();
+    }
+
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         VoxelShape shape = CORE;
