@@ -2,6 +2,7 @@
   "loader": "neoforge:composite",
   "textures": {"particle": "mctechasc:block/cable"},
   "children": {
+    "junction": {"parent": "mctechasc:block/cable_core", "textures": {"end": "mctechasc:block/cable"}},
     "core_z": {"parent": "mctechasc:block/cable_core"},
     "core_x": {"parent": "mctechasc:block/cable_core", "transform": {"origin": "center", "rotation": [0, -90, 0]}},
     "core_y": {"parent": "mctechasc:block/cable_core", "transform": {"origin": "center", "rotation": [90, 0, 0]}},

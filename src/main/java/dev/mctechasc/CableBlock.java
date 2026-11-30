@@ -64,6 +64,12 @@ final class CableBlock extends Block {
         return Shapes.empty();
     }
 
+    // Cables in existing builds can carry dust and other face-mounted blocks.
+    @Override
+    protected VoxelShape getBlockSupportShape(BlockState state, BlockGetter level, BlockPos pos) {
+        return Shapes.block();
+    }
+
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         VoxelShape shape = CORE;

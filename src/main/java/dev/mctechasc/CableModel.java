@@ -43,12 +43,14 @@ final class CableModel extends BakedModelWrapper<BakedModel> {
     public ModelData getModelData(BlockAndTintGetter level, BlockPos pos, BlockState state, ModelData data) {
         var parts = new ArrayList<BakedModel>();
         int[] counts = new int[3];
+        int connections = 0;
         Direction.Axis coreAxis = Direction.Axis.Z;
         for (Direction side : Direction.values()) {
             var link = CableBlock.connection(level.getBlockState(pos.relative(side)), side);
             if (link == CableBlock.Connection.NONE) {
                 continue;
             }
+            connections++;
             parts.add(pieces.getPart(side.getName()));
             if (link == CableBlock.Connection.SOCKET) {
                 parts.add(pieces.getPart(side.getName() + "_collar"));
@@ -58,7 +60,9 @@ final class CableModel extends BakedModelWrapper<BakedModel> {
                 coreAxis = axis;
             }
         }
-        parts.add(pieces.getPart("core_" + coreAxis.getName()));
+        // With no through axis, contact art would be visible on the outside of an intact turn.
+        boolean needsJacket = connections > 1 && counts[coreAxis.ordinal()] == 1;
+        parts.add(pieces.getPart(needsJacket ? "junction" : "core_" + coreAxis.getName()));
         return data.derive().with(PARTS, parts).build();
     }
 
