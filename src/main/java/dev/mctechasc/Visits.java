@@ -37,6 +37,7 @@ final class Visits {
             return;
         }
         BlockPos entry = RoomDirectory.entry(interior, base, computer);
+        BaseLamp.refreshControls(interior, entry, base, computer);
         CompoundTag visit = new CompoundTag();
         visit.putString("dimension", base.dimension().location().toString());
         visit.putLong("computer", computer.asLong());
@@ -136,9 +137,14 @@ final class Visits {
         if (visit != null && player.level().dimension() == INTERIOR) {
             ServerLevel base = base(player, visit);
             BlockPos computer = computer(visit);
-            if (base != null && (RoomDirectory.generation(player.serverLevel(), base, computer) != visit.getLong("generation")
-                    || !base.getBlockState(computer).is(ComputerUpload.COMPUTER.get()))) {
+            if (base == null) {
+                return;
+            }
+            if (RoomDirectory.generation(player.serverLevel(), base, computer) != visit.getLong("generation")
+                    || !base.getBlockState(computer).is(ComputerUpload.COMPUTER.get())) {
                 leaveBrokenComputer(player, computer);
+            } else {
+                BaseLamp.refreshControls(player.serverLevel(), entry(visit), base, computer);
             }
         }
     }

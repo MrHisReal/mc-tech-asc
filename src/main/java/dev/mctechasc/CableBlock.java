@@ -33,6 +33,14 @@ final class CableBlock extends Block {
         }
     }
 
+    @Override
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block source, BlockPos sourcePos, boolean moving) {
+        super.neighborChanged(state, level, pos, source, sourcePos, moving);
+        if (level instanceof ServerLevel base && (source == Blocks.REDSTONE_LAMP || base.getBlockState(sourcePos).is(Blocks.REDSTONE_LAMP))) {
+            routeChanged(base, sourcePos);
+        }
+    }
+
     // Start at the edit so both halves of a cut receive the update.
     static void routeChanged(ServerLevel base, BlockPos edit) {
         var pending = new ArrayDeque<BlockPos>();
@@ -51,6 +59,8 @@ final class CableBlock extends Block {
                     pending.add(neighbor);
                 } else if (state.is(Blocks.REDSTONE_LAMP)) {
                     base.neighborChanged(neighbor, ComputerUpload.CABLE.get(), segment);
+                } else if (state.is(ComputerUpload.COMPUTER.get())) {
+                    BaseLamp.connectionChanged(base, neighbor);
                 }
             }
         }
