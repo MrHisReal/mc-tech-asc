@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": { "layer0": "mctechasc:item/aether" },
+  "overrides": [
+    { "predicate": { "custom_model_data": 1 }, "model": "mctechasc:item/aether_liquid" },
+    { "predicate": { "custom_model_data": 2 }, "model": "mctechasc:item/aether_gas" }
+  ]
+}

@@ -1,0 +1,33 @@
+package dev.mctechasc;
+
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomModelData;
+
+final class AetherItem extends Item {
+    static final CustomModelData LIQUID = new CustomModelData(1);
+    static final CustomModelData GAS = new CustomModelData(2);
+
+    AetherItem(Properties properties) {
+        super(properties);
+    }
+
+    ItemStack inForm(CustomModelData form) {
+        ItemStack stack = getDefaultInstance();
+        stack.set(DataComponents.CUSTOM_MODEL_DATA, form);
+        return stack;
+    }
+
+    @Override
+    public String getDescriptionId(ItemStack stack) {
+        int form = stack.getOrDefault(DataComponents.CUSTOM_MODEL_DATA, CustomModelData.DEFAULT).value();
+        if (form >= GAS.value()) {
+            return getDescriptionId() + ".gas";
+        }
+        if (form == LIQUID.value()) {
+            return getDescriptionId() + ".liquid";
+        }
+        return getDescriptionId();
+    }
+}

@@ -4,7 +4,13 @@ A NeoForge mod for Minecraft Java Edition 1.21.1. Place a computer in your base,
 
 ## Build and install
 
+Download the mod JAR from [GitHub Releases](https://github.com/MrHisReal/mc-tech-asc/releases).
+
 Use a Java 21 JDK. Run `gradlew.bat build` on Windows or `./gradlew build` on macOS or Linux. Copy `build/libs/mctechasc-0.1.0.jar` into the `mods` folder of a Minecraft **1.21.1** instance with **NeoForge 21.1.217**. For multiplayer, install the same JAR on the server and each client.
+
+## Aether
+
+Open **Ingredients** in Creative to find Aether Matter, Aether Liquid, and Aether Gas. Each form has its own inventory icon and keeps its form in storage. [Icons and give commands](docs/aether/brief.md)
 
 ## Take a first visit
 

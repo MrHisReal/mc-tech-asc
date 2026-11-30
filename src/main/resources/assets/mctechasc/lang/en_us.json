@@ -1,4 +1,7 @@
 {
+  "item.mctechasc.aether": "Aether Matter",
+  "item.mctechasc.aether.liquid": "Aether Liquid",
+  "item.mctechasc.aether.gas": "Aether Gas",
   "block.mctechasc.computer": "Computer",
   "block.mctechasc.lamp_display": "Base lamp",
   "display.mctechasc.lever": "Lever",
