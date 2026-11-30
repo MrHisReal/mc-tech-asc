@@ -21,6 +21,7 @@ import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.items.wrapper.EmptyItemHandler;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 @Mod(ComputerUpload.ID)
@@ -28,6 +29,7 @@ public class ComputerUpload {
     public static final String ID = "mctechasc";
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ID);
+    private static final DeferredItem<AetherItem> AETHER = ITEMS.registerItem("aether", AetherItem::new);
     private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ID);
     static final DeferredBlock<LampDisplayBlock> LAMP_DISPLAY = BLOCKS.registerBlock("lamp_display", LampDisplayBlock::new,
             BlockBehaviour.Properties.of().strength(2.0F).sound(SoundType.METAL).noOcclusion());
@@ -82,6 +84,9 @@ public class ComputerUpload {
     }
 
     private static void creativeItems(BuildCreativeModeTabContentsEvent event) {
+        if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
+            event.acceptAll(AETHER.get().inventoryForms());
+        }
         if (event.getTabKey() == CreativeModeTabs.REDSTONE_BLOCKS) {
             event.accept(COMPUTER.get());
             event.accept(CABLE.get());
