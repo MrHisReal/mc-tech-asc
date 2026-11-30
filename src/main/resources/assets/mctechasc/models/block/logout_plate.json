@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "minecraft:block/polished_deepslate",
+    "down": "#particle",
+    "up": "#particle",
+    "north": "#particle",
+    "south": "#particle",
+    "west": "#particle",
+    "east": "mctechasc:block/logout_plate"
+  }
+}

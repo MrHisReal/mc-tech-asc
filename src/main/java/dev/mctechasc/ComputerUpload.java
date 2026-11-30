@@ -7,6 +7,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.bus.api.IEventBus;
@@ -31,6 +32,12 @@ public class ComputerUpload {
             SOUNDS.register("interior_fan", SoundEvent::createVariableRangeEvent);
     static final DeferredBlock<Block> CIRCUIT_PANEL = BLOCKS.registerSimpleBlock("circuit_panel",
             BlockBehaviour.Properties.of().strength(2.0F).sound(SoundType.METAL));
+    static final DeferredBlock<RotatedPillarBlock> FLOOR_TRACE = BLOCKS.registerBlock("floor_trace", RotatedPillarBlock::new,
+            BlockBehaviour.Properties.of().strength(2.0F));
+    static final DeferredBlock<Block> TRACE_ELBOW = BLOCKS.registerSimpleBlock("trace_elbow",
+            BlockBehaviour.Properties.of().strength(2.0F).lightLevel(state -> 15));
+    static final DeferredBlock<Block> LOGOUT_PLATE = BLOCKS.registerSimpleBlock("logout_plate",
+            BlockBehaviour.Properties.of().strength(2.0F));
     private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, ID);
     static final DeferredHolder<EntityType<?>, EntityType<OccupantBody>> BODY = ENTITIES.register("occupant_body",
             () -> EntityType.Builder.<OccupantBody>of(OccupantBody::new, MobCategory.MISC).sized(0.6F, 1.8F)
