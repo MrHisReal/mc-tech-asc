@@ -62,6 +62,10 @@ public class ComputerBlock extends HorizontalDirectionalBlock {
             if (!old.is(this)) {
                 BaseLamp.reconnectLamps(base, pos);
                 updateCablePort(base, pos, state);
+            } else if (old.getValue(FACING) != state.getValue(FACING)) {
+                updateCablePort(base, pos, old);
+                updateCablePort(base, pos, state);
+                BaseLamp.connectionChanged(base, pos);
             } else if (old.getValue(POWERED) != state.getValue(POWERED)) {
                 BaseLamp.connectionChanged(base, pos);
             }

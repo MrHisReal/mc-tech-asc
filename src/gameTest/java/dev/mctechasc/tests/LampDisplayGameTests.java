@@ -153,6 +153,39 @@ public class LampDisplayGameTests {
         });
     }
 
+    @GameTest(template = "cable_room")
+    public static void rotatingOccupiedComputerSwitchesItsLiveCablePort(GameTestHelper test) {
+        var player = placeComputer(test);
+        var eastLamp = COMPUTER.east(3);
+        var southLamp = COMPUTER.south(3);
+        for (var side : new Direction[] {Direction.EAST, Direction.SOUTH}) {
+            test.setBlock(COMPUTER.relative(side, 3), Blocks.REDSTONE_LAMP);
+            test.setBlock(COMPUTER.relative(side, 2), cable());
+            test.setBlock(COMPUTER.relative(side), cable());
+        }
+        enterRoom(test, player);
+        flipLever(player);
+        assertLamp(test, eastLamp, true);
+        assertLamp(test, southLamp, false);
+        var computer = test.getBlockState(COMPUTER);
+        test.setBlock(COMPUTER, computer.setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
+        assertControls(test, player, "Lamp 3 blocks south", true);
+        assertLamp(test, southLamp, true);
+        test.runAfterDelay(5, () -> {
+            assertLamp(test, eastLamp, false);
+            test.setBlock(COMPUTER, computer.setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+            assertControls(test, player, "No cabled lamp", true);
+            test.runAfterDelay(5, () -> {
+                assertLamp(test, southLamp, false);
+                test.setBlock(COMPUTER, computer);
+                assertControls(test, player, "Lamp 3 blocks east", true);
+                assertLamp(test, eastLamp, true);
+                assertLamp(test, ADJACENT_LAMP, true);
+                test.succeed();
+            });
+        });
+    }
+
     private static void assertControls(GameTestHelper test, ServerPlayer player, String endpoint, boolean powered) {
         var interior = player.serverLevel();
         var lever = roomControl(player, Blocks.LEVER);
