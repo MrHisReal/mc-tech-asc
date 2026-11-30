@@ -56,6 +56,8 @@ public class ComputerUpload {
         NeoForge.EVENT_BUS.addListener(BodyInventory::disconnect);
         NeoForge.EVENT_BUS.addListener(BodyInventory::clonePlayer);
         NeoForge.EVENT_BUS.addListener(BodyInventory::respawn);
+        NeoForge.EVENT_BUS.addListener(OccupantBody::addZombieTarget);
+        NeoForge.EVENT_BUS.addListener(BodyHit::onDamage);
         bus.addListener(ComputerUpload::creativeItems);
         NeoForge.EVENT_BUS.addListener(Visits::useLogout);
         NeoForge.EVENT_BUS.addListener(BaseLamp::leverChanged);
