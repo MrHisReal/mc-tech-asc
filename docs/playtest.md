@@ -1,5 +1,18 @@
 # Computer upload playtest
 
+## First visit and interruptions
+
+The runs used Minecraft 1.21.1, NeoForge 21.1.217, and Java 21 in dedicated Prism Launcher instances. A temporary driver operated the clients' normal movement, Use, and mining controls. The observer joined the host's world over loopback. Each interruption run started with 20 health, an iron pickaxe with 37 durability used in slot 1, and seven redstone dust in slot 2.
+
+| Run | What the players observed |
+| --- | --- |
+| Computer alone | Two uploads through the front screen arrived beside **Log out** at the same position. The button returned the player to the original position and facing. |
+| Ordinary visit | The player arrived empty-handed and the client played the fan sound. The quartz strip led six blocks to the glowing bend, then four blocks right to **Base lamp**. Using the lever played its click and left its handle on. On return, the original lamp was lit and the two stacks were restored. [View from the entry](playtest/ordinary-entry.png) |
+| Muted visit | With sound off, the player followed the visible bend to the labeled lever and retraced the strip to **Log out**. |
+| Observer wake | The observer saw the body stay at the controls holding the pickaxe while the occupant walked inside. Using the body returned the occupant with 20 health and both stacks intact. |
+| Zombie wake | A zombie attacked the body. The occupant returned to the controls with 17 health and both stacks intact. |
+| Break before and after the flip | In two fresh runs, the observer broke the occupied computer. Both times the player faced its former position with 20 health, the original pickaxe damage, and seven dust. They walked and placed one dust immediately. The lamp stayed dark in the first run and lit in the second. [View after the lit break](playtest/break-on-return.png) |
+
 ## Resume a saved visit
 
 [Issue #18](https://github.com/MrHisReal/mc-tech-asc/issues/18) passed in a fresh single-player world in Prism Launcher with Minecraft 1.21.1 and NeoForge 21.1.217.
