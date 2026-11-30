@@ -1,5 +1,34 @@
 # Computer upload playtest
 
+## Field-service terminal visit
+
+Two Minecraft Java 1.21.1 clients running NeoForge 21.1.217 shared a fresh Creative world over loopback. The west-facing computer stood at `(0, 100, 0)`. A lamp touched its north face, and three straight cables joined its rear socket to a lamp at `(4, 100, 0)`. The physical lever was the only power source.
+
+The visiting client used its usual GUI scale of **2** at **854 × 480**, giving a **427 × 240** logical screen, with a 70° field of view and master volume at zero. A temporary driver supplied movement, block placement, mining, Use and panel inputs to the two game clients.
+
+| Player action | Observed in the game |
+| --- | --- |
+| Inspect the rear connection, approach from four blocks west, then open the inventory. | Both lamps started dark. The pale bezel outlined the dark screen at standing eye height. The same outline was visible in hotbar slot three of the Creative inventory. At the rear, the striped jacket met a raised collar inside the square socket. [Four-block view](playtest/field-terminal/approach.png) · [Inventory](playtest/field-terminal/inventory.png) · [Rear connection](playtest/field-terminal/rear.png) |
+| Use the front screen, follow the floor, then use the display above the lever. | The two pale tracks kept a dark gap between them along the six-block approach, around the lit right turn and along the four-block arm to the station. Both the wall and the panel read **Lever OFF** and **Cable Lamp 4 blocks east**. [Lit bend](playtest/field-terminal/bend.png) · [Wall above the lever](playtest/field-terminal/wall-off.png) |
+| Click **Done**, use the lever once, reopen the panel, then press **Esc** and use **Log out**. | The command changed to **ON**, and the cable row still showed **Lamp 4 blocks east**. Both lamps were lit back at the base. [Connected panel](playtest/field-terminal/panel-connected.png) |
+| Break the middle cable and allow the east lamp to settle. Re-enter through the same front screen. | The east lamp went dark and the north lamp stayed lit. The visitor returned to the same room entrance at `(4.5, 64, 12.5)`. Both surfaces read **ON** and **No cabled lamp**. Esc returned the visitor to the raised lever. Opening the panel again gave the same reading. [Cut at the base](playtest/field-terminal/cut-base.png) · [Panel after the cut](playtest/field-terminal/panel-cut.png) |
+| Leave the panel open while the second player replaces the middle segment. | The destination changed in place to **Lamp 4 blocks east**. The command stayed **ON**, and the observer at the base saw the east lamp relight. |
+| Keep that panel open while the second player enters and operates the lever. | The visiting player saw the command change to **OFF** and back to **ON** as the second player flipped it twice. The destination stayed **Lamp 4 blocks east** throughout. |
+| Close the panel, flip the lever OFF, check the display, then retrace the tracks to **Log out**. | The panel showed **OFF** with **Lamp 4 blocks east**. Both lamps went dark. The exit restored the exact pre-upload position and facing, rounded here to `(-1.624, 100, 0.513)`, yaw −90.452°, pitch 33.117°. |
+
+The grayscale crops below show the wall and panel with the cable connected (top) and cut (bottom). The raised handle and **ON** persist in all four views. The continuous cable line in the top pair becomes two ends with a visible gap in the bottom pair, where **No cabled lamp** remains legible.
+
+![Four grayscale crops showing both surfaces before and after the cable cut](playtest/field-terminal/grayscale.png)
+
+### Saved room, interruption and accessibility
+
+| Check | Observation |
+| --- | --- |
+| Load a copy of a visit saved at the old sign station. | The player resumed at `(7.290, 64, 6.505)` with the display in the former sign position, immediately above the powered lever at `(8, 65, 6)`. The west-wall exit button still returned the player to the base. |
+| Inspect in the saved room with system narration enabled. | The client supplied the narration text “Base lamp. Lever: ON. Cable: Lamp 4 blocks east.” **Done** had keyboard focus and was the only button. Enter, Esc and clicking **Done** each returned the visitor to the same view of the wall. |
+| Cut the cable with the lever OFF. Then break the occupied computer. | The open panel showed **OFF** and **No cabled lamp**. Breaking the computer during inspection closed the panel and returned the visitor to the base with the original pickaxe and seven redstone dust. |
+| Connect a lamp on three axes while inspecting an upgraded room. | A test fixture placed a bent run ending 18 blocks east, 15 south and 13 up. Both surfaces wrapped the full offset onto two lines. At scale 2 the panel grew from 176 × 112 to 176 × 121 logical pixels, with **Done** still visible below both rows. The narration text included all three directions. [Wrapped wall](playtest/field-terminal/wrapped-wall.png) · [Wrapped panel](playtest/field-terminal/wrapped-panel.png) |
+
 ## First cable connection
 
 In a fresh Creative world on Minecraft 1.21.1 with NeoForge 21.1.217, the player placed a computer facing west, a lamp directly north, and a second lamp four blocks east. Three cable blocks connected the back of the computer to the eastern lamp.
