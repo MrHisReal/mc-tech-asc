@@ -1,19 +1,25 @@
 package dev.mctechasc;
 
+import java.util.List;
+
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomModelData;
 
 final class AetherItem extends Item {
-    static final CustomModelData LIQUID = new CustomModelData(1);
-    static final CustomModelData GAS = new CustomModelData(2);
+    private static final CustomModelData LIQUID = new CustomModelData(1);
+    private static final CustomModelData GAS = new CustomModelData(2);
 
     AetherItem(Properties properties) {
         super(properties);
     }
 
-    ItemStack inForm(CustomModelData form) {
+    List<ItemStack> inventoryForms() {
+        return List.of(getDefaultInstance(), inForm(LIQUID), inForm(GAS));
+    }
+
+    private ItemStack inForm(CustomModelData form) {
         ItemStack stack = getDefaultInstance();
         stack.set(DataComponents.CUSTOM_MODEL_DATA, form);
         return stack;

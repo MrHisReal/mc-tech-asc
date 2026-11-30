@@ -85,9 +85,7 @@ public class ComputerUpload {
 
     private static void creativeItems(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
-            event.accept(AETHER.get());
-            event.accept(AETHER.get().inForm(AetherItem.LIQUID));
-            event.accept(AETHER.get().inForm(AetherItem.GAS));
+            event.acceptAll(AETHER.get().inventoryForms());
         }
         if (event.getTabKey() == CreativeModeTabs.REDSTONE_BLOCKS) {
             event.accept(COMPUTER.get());
