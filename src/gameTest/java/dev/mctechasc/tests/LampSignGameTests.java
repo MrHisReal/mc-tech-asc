@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-import static dev.mctechasc.tests.CableGameTests.*;
+import static dev.mctechasc.tests.CableTestFixture.*;
 
 @GameTestHolder("mctechasc_tests")
 @PrefixGameTestTemplate(false)
@@ -25,23 +25,23 @@ public class LampSignGameTests {
         for (int x = 1; x <= 3; x++) {
             test.setBlock(COMPUTER.east(x), cable());
         }
-        use(player, test.absolutePos(COMPUTER), Direction.WEST);
+        enterRoom(test, player);
         assertControls(test, player, "Lamp 4 blocks east", false);
-        use(player, roomControl(player, Blocks.LEVER), Direction.WEST);
-        use(player, roomControl(player, Blocks.STONE_BUTTON), Direction.EAST);
+        flipLever(player);
+        logOut(test, player);
         test.setBlock(COMPUTER.east(2), Blocks.AIR);
         assertLamp(test, ADJACENT_LAMP, true);
-        use(player, test.absolutePos(COMPUTER), Direction.WEST);
+        enterRoom(test, player);
         assertControls(test, player, "No cabled lamp", true);
-        use(player, roomControl(player, Blocks.STONE_BUTTON), Direction.EAST);
+        logOut(test, player);
 
         for (int x = 1; x <= 3; x++) {
             test.setBlock(COMPUTER.east(x).south(), cable());
         }
-        use(player, test.absolutePos(COMPUTER), Direction.WEST);
+        enterRoom(test, player);
         assertControls(test, player, "Lamp 4 blocks east", true);
-        use(player, roomControl(player, Blocks.LEVER), Direction.WEST);
-        use(player, roomControl(player, Blocks.STONE_BUTTON), Direction.EAST);
+        flipLever(player);
+        logOut(test, player);
         test.runAfterDelay(5, () -> {
             assertLamp(test, ADJACENT_LAMP, false);
             assertLamp(test, COMPUTER.east(4), false);
@@ -57,7 +57,7 @@ public class LampSignGameTests {
         test.setBlock(bend, cable());
         test.setBlock(bend.south(), cable());
         test.setBlock(bend.south().above(), Blocks.REDSTONE_LAMP);
-        use(player, test.absolutePos(COMPUTER), Direction.WEST);
+        enterRoom(test, player);
         assertControls(test, player, "2 east 1 south 1 up", false);
         test.succeed();
     }
@@ -66,7 +66,7 @@ public class LampSignGameTests {
     public static void firstVisitToPoweredComputerShowsItsCommandedState(GameTestHelper test) {
         var player = placeComputer(test);
         test.setBlock(COMPUTER, test.getBlockState(COMPUTER).setValue(BlockStateProperties.POWERED, true));
-        use(player, test.absolutePos(COMPUTER), Direction.WEST);
+        enterRoom(test, player);
         assertControls(test, player, "No cabled lamp", true);
         test.succeed();
     }
@@ -78,7 +78,7 @@ public class LampSignGameTests {
         test.setBlock(lamp, Blocks.REDSTONE_LAMP);
         test.setBlock(COMPUTER.east(), cable());
         test.setBlock(COMPUTER.east(3), cable());
-        use(player, test.absolutePos(COMPUTER), Direction.WEST);
+        enterRoom(test, player);
         assertControls(test, player, "No cabled lamp", false);
         test.setBlock(COMPUTER.east(2), cable());
         assertControls(test, player, "Lamp 4 blocks east", false);
@@ -89,6 +89,31 @@ public class LampSignGameTests {
         test.setBlock(COMPUTER.east(2), Blocks.AIR);
         assertControls(test, player, "No cabled lamp", false);
         test.succeed();
+    }
+
+    @GameTest(template = "cable_room")
+    public static void editingSecondPortUpdatesTheOccupiedRoomAndLamp(GameTestHelper test) {
+        var player = placeComputer(test);
+        var lamp = COMPUTER.east(4);
+        test.setBlock(lamp, Blocks.REDSTONE_LAMP);
+        for (int x = 1; x <= 3; x++) {
+            test.setBlock(COMPUTER.east(x), cable());
+        }
+        enterRoom(test, player);
+        flipLever(player);
+        assertLamp(test, lamp, true);
+        var second = COMPUTER.east(2).south();
+        test.setBlock(second, test.getBlockState(COMPUTER).setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH)
+                .setValue(BlockStateProperties.POWERED, false));
+        assertControls(test, player, "No cabled lamp", true);
+        test.runAfterDelay(5, () -> {
+            assertLamp(test, lamp, false);
+            assertLamp(test, ADJACENT_LAMP, true);
+            test.setBlock(second, Blocks.AIR);
+            assertControls(test, player, "Lamp 4 blocks east", true);
+            assertLamp(test, lamp, true);
+            test.succeed();
+        });
     }
 
     private static void assertControls(GameTestHelper test, ServerPlayer player, String endpoint, boolean powered) {

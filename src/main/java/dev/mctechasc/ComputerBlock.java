@@ -49,8 +49,8 @@ public class ComputerBlock extends HorizontalDirectionalBlock {
         if (level instanceof ServerLevel base && !replacement.is(this)) {
             if (state.getValue(POWERED)) {
                 BaseLamp.retainLitLamps(base, pos);
-                CableBlock.routeChanged(base, pos);
             }
+            updateCablePort(base, pos, state);
             Visits.computerRemoved(base, pos);
         }
     }
@@ -60,6 +60,14 @@ public class ComputerBlock extends HorizontalDirectionalBlock {
         super.onPlace(state, level, pos, old, moving);
         if (level instanceof ServerLevel base && !old.is(this)) {
             BaseLamp.reconnectLamps(base, pos);
+            updateCablePort(base, pos, state);
+        }
+    }
+
+    private void updateCablePort(ServerLevel base, BlockPos pos, BlockState state) {
+        BlockPos cable = pos.relative(state.getValue(FACING).getOpposite());
+        if (base.getBlockState(cable).is(ComputerUpload.CABLE.get())) {
+            CableBlock.routeChanged(base, cable);
         }
     }
 

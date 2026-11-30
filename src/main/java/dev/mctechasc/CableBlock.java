@@ -37,7 +37,7 @@ final class CableBlock extends Block {
     protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block source, BlockPos sourcePos, boolean moving) {
         super.neighborChanged(state, level, pos, source, sourcePos, moving);
         if (level instanceof ServerLevel base && (source == Blocks.REDSTONE_LAMP || base.getBlockState(sourcePos).is(Blocks.REDSTONE_LAMP))) {
-            routeChanged(base, sourcePos);
+            routeChanged(base, pos);
         }
     }
 
@@ -58,12 +58,25 @@ final class CableBlock extends Block {
                 if (state.is(ComputerUpload.CABLE.get())) {
                     pending.add(neighbor);
                 } else if (state.is(Blocks.REDSTONE_LAMP)) {
-                    base.neighborChanged(neighbor, ComputerUpload.CABLE.get(), segment);
+                    updateLamp(base, neighbor, segment);
                 } else if (state.is(ComputerUpload.COMPUTER.get())) {
                     BaseLamp.connectionChanged(base, neighbor);
                 }
             }
         }
+    }
+
+    static void updateLamp(ServerLevel base, BlockPos lamp, BlockPos source) {
+        BlockState state = base.getBlockState(lamp);
+        if (state.getValue(BaseLamp.RETAINED)) {
+            for (Direction side : Direction.values()) {
+                if (controller(base, lamp, lamp.relative(side)) != null) {
+                    base.setBlock(lamp, state.setValue(BaseLamp.RETAINED, false), Block.UPDATE_CLIENTS);
+                    break;
+                }
+            }
+        }
+        base.neighborChanged(lamp, ComputerUpload.CABLE.get(), source);
     }
 
     @Nullable
@@ -83,12 +96,18 @@ final class CableBlock extends Block {
         if (!level.getBlockState(lamp).is(Blocks.REDSTONE_LAMP)) {
             return 0;
         }
-        BlockPos computer = otherEnd(level, lamp, pos);
+        BlockState controls = controller(level, lamp, pos);
+        return controls != null && controls.getValue(ComputerBlock.POWERED) ? 15 : 0;
+    }
+
+    @Nullable
+    private static BlockState controller(BlockGetter level, BlockPos lamp, BlockPos cable) {
+        BlockPos computer = otherEnd(level, lamp, cable);
         if (computer == null) {
-            return 0;
+            return null;
         }
         BlockState controls = level.getBlockState(computer);
-        return controls.is(ComputerUpload.COMPUTER.get()) && controls.getValue(ComputerBlock.POWERED) ? 15 : 0;
+        return controls.is(ComputerUpload.COMPUTER.get()) ? controls : null;
     }
 
     // Walk from either endpoint. One way forward at each segment excludes branches and loops.

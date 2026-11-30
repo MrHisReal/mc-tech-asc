@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-import static dev.mctechasc.tests.CableGameTests.*;
+import static dev.mctechasc.tests.CableTestFixture.*;
 
 @GameTestHolder("mctechasc_tests")
 @PrefixGameTestTemplate(false)
@@ -54,10 +54,10 @@ public class CableRepairGameTests {
         test.runAfterDelay(5, () -> {
             assertLamp(test, DISTANT_LAMP, false);
             assertLamp(test, ADJACENT_LAMP, true);
-            use(player, test.absolutePos(COMPUTER), Direction.WEST);
+            enterRoom(test, player);
             var lever = player.serverLevel().getBlockState(roomControl(player, Blocks.LEVER));
             test.assertTrue(lever.getValue(BlockStateProperties.POWERED), "Lever must stay on after the cut");
-            use(player, roomControl(player, Blocks.STONE_BUTTON), Direction.EAST);
+            logOut(test, player);
             test.succeed();
         });
     }
@@ -123,6 +123,38 @@ public class CableRepairGameTests {
             assertLamp(test, DISTANT_LAMP, false);
             assertLamp(test, ADJACENT_LAMP, true);
             test.succeed();
+        });
+    }
+
+    @GameTest(template = "cable_room")
+    public static void placingLampOnPoweredCableLightsItImmediately(GameTestHelper test) {
+        var player = placeRun(test);
+        flipLeverAndLogOut(test, player);
+        player.gameMode.destroyBlock(test.absolutePos(DISTANT_LAMP));
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Blocks.REDSTONE_LAMP));
+        use(player, test.absolutePos(DISTANT_LAMP.west()), Direction.EAST);
+        assertLamp(test, DISTANT_LAMP, true);
+        test.succeed();
+    }
+
+    @GameTest(template = "cable_room")
+    public static void reconnectedCableTakesControlOfRetainedLamp(GameTestHelper test) {
+        var player = placeRun(test);
+        flipLeverAndLogOut(test, player);
+        var gap = COMPUTER.east(2);
+        player.gameMode.destroyBlock(test.absolutePos(gap));
+        var oldComputer = DISTANT_LAMP.south();
+        test.setBlock(oldComputer, test.getBlockState(COMPUTER));
+        player.gameMode.destroyBlock(test.absolutePos(oldComputer));
+        test.runAfterDelay(5, () -> {
+            assertLamp(test, DISTANT_LAMP, true);
+            replaceCable(test, player, gap);
+            flipLeverAndLogOut(test, player);
+            assertLamp(test, DISTANT_LAMP, true);
+            test.runAfterDelay(5, () -> {
+                assertLamp(test, DISTANT_LAMP, false);
+                test.succeed();
+            });
         });
     }
 }

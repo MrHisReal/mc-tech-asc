@@ -51,8 +51,8 @@ public final class BaseLamp {
             return;
         }
         for (ServerPlayer visitor : interior.players()) {
-            CompoundTag visit = Visits.data(visitor);
-            if (visit != null && computer.equals(Visits.computer(visit)) && base == Visits.base(visitor, visit)) {
+            CompoundTag visit = Visits.visitTo(visitor, base, computer);
+            if (visit != null) {
                 refreshControls(interior, Visits.entry(visit), base, computer);
                 return;
             }
@@ -126,7 +126,7 @@ public final class BaseLamp {
                 reconnectLamps(base, computer);
                 BlockPos lamp = CableBlock.lamp(base, computer);
                 if (lamp != null) {
-                    base.neighborChanged(lamp, ComputerUpload.COMPUTER.get(), computer);
+                    CableBlock.updateLamp(base, lamp, computer);
                 }
             }
             return;
