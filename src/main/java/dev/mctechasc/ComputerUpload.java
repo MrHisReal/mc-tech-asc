@@ -37,9 +37,12 @@ public class ComputerUpload {
                     .eyeHeight(1.62F).build(ID + ":occupant_body"));
     static final DeferredBlock<ComputerBlock> COMPUTER = BLOCKS.registerBlock("computer", ComputerBlock::new,
             BlockBehaviour.Properties.of().strength(2.0F).sound(SoundType.METAL));
+    static final DeferredBlock<CableBlock> CABLE = BLOCKS.registerBlock("cable", CableBlock::new,
+            BlockBehaviour.Properties.of().strength(1.0F).sound(SoundType.METAL).isRedstoneConductor((s, l, p) -> false));
 
     static {
         ITEMS.registerSimpleBlockItem("computer", COMPUTER);
+        ITEMS.registerSimpleBlockItem("cable", CABLE);
     }
 
     public ComputerUpload(IEventBus bus) {
@@ -67,6 +70,7 @@ public class ComputerUpload {
     private static void creativeItems(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.REDSTONE_BLOCKS) {
             event.accept(COMPUTER.get());
+            event.accept(CABLE.get());
         }
     }
 }

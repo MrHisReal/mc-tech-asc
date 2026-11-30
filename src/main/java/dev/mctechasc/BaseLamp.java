@@ -67,6 +67,10 @@ public final class BaseLamp {
             if (controls.is(ComputerUpload.COMPUTER.get())) {
                 base.setBlockAndUpdate(computer, controls.setValue(ComputerBlock.POWERED, state.getValue(LeverBlock.POWERED)));
                 reconnectLamps(base, computer);
+                BlockPos lamp = CableBlock.lamp(base, computer);
+                if (lamp != null) {
+                    base.neighborChanged(lamp, ComputerUpload.COMPUTER.get(), computer);
+                }
             }
             return;
         }
