@@ -149,6 +149,7 @@ final class Visits {
                     || !base.getBlockState(computer).is(ComputerUpload.COMPUTER.get())) {
                 leaveBrokenComputer(player, computer);
             } else {
+                Interior.upgradeRoomSurfaces(player.serverLevel(), entry(visit));
                 BaseLamp.refreshControls(player.serverLevel(), entry(visit), base, computer);
             }
         }
