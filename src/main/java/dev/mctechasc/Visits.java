@@ -69,13 +69,25 @@ final class Visits {
             return;
         }
         CompoundTag visit = data(player);
-        if (visit == null || !event.getPos().equals(Interior.logoutButton(BlockPos.of(visit.getLong("room"))))
+        if (visit == null || !event.getPos().equals(Interior.logoutButton(entry(visit)))
                 || !player.level().getBlockState(event.getPos()).is(Blocks.STONE_BUTTON)) {
             return;
         }
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
         leave(player);
+    }
+
+    static BlockPos entry(CompoundTag visit) {
+        return BlockPos.of(visit.getLong("room"));
+    }
+
+    static BlockPos computer(CompoundTag visit) {
+        return BlockPos.of(visit.getLong("computer"));
+    }
+
+    static Vec3 origin(CompoundTag visit) {
+        return new Vec3(visit.getDouble("x"), visit.getDouble("y"), visit.getDouble("z"));
     }
 
     @Nullable
@@ -94,7 +106,8 @@ final class Visits {
         if (base == null) {
             return;
         }
-        player.teleportTo(base, visit.getDouble("x"), visit.getDouble("y"), visit.getDouble("z"),
+        Vec3 origin = origin(visit);
+        player.teleportTo(base, origin.x, origin.y, origin.z,
                 visit.getFloat("yaw"), visit.getFloat("pitch"));
         if (player.serverLevel() != base) {
             return;
@@ -112,7 +125,7 @@ final class Visits {
         }
         for (ServerPlayer player : base.getServer().getPlayerList().getPlayers()) {
             CompoundTag visit = data(player);
-            if (visit != null && pos.asLong() == visit.getLong("computer") && base == base(player, visit)) {
+            if (visit != null && pos.equals(computer(visit)) && base == base(player, visit)) {
                 leaveBrokenComputer(player, pos);
             }
         }
@@ -122,7 +135,7 @@ final class Visits {
         CompoundTag visit = data(player);
         if (visit != null && player.level().dimension() == INTERIOR) {
             ServerLevel base = base(player, visit);
-            BlockPos computer = BlockPos.of(visit.getLong("computer"));
+            BlockPos computer = computer(visit);
             if (base != null && (RoomDirectory.generation(player.serverLevel(), base, computer) != visit.getLong("generation")
                     || !base.getBlockState(computer).is(ComputerUpload.COMPUTER.get()))) {
                 leaveBrokenComputer(player, computer);
