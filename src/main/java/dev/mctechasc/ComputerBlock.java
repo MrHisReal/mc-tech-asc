@@ -49,6 +49,7 @@ public class ComputerBlock extends HorizontalDirectionalBlock {
         if (level instanceof ServerLevel base && !replacement.is(this)) {
             if (state.getValue(POWERED)) {
                 BaseLamp.retainLitLamps(base, pos);
+                CableBlock.routeChanged(base, pos);
             }
             Visits.computerRemoved(base, pos);
         }

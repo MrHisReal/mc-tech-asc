@@ -1,9 +1,13 @@
 package dev.mctechasc;
 
+import java.util.ArrayDeque;
+import java.util.HashSet;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -11,6 +15,45 @@ import net.minecraft.world.level.block.state.BlockState;
 final class CableBlock extends Block {
     CableBlock(Properties properties) {
         super(properties);
+    }
+
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moving) {
+        super.onPlace(state, level, pos, old, moving);
+        if (level instanceof ServerLevel base && !old.is(this)) {
+            routeChanged(base, pos);
+        }
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState replacement, boolean moving) {
+        super.onRemove(state, level, pos, replacement, moving);
+        if (level instanceof ServerLevel base && !replacement.is(this)) {
+            routeChanged(base, pos);
+        }
+    }
+
+    // Start at the edit so both halves of a cut receive the update.
+    static void routeChanged(ServerLevel base, BlockPos edit) {
+        var pending = new ArrayDeque<BlockPos>();
+        var visited = new HashSet<BlockPos>();
+        pending.add(edit);
+        visited.add(edit);
+        while (!pending.isEmpty()) {
+            BlockPos segment = pending.remove();
+            for (Direction side : Direction.values()) {
+                BlockPos neighbor = segment.relative(side);
+                if (!visited.add(neighbor)) {
+                    continue;
+                }
+                BlockState state = base.getBlockState(neighbor);
+                if (state.is(ComputerUpload.CABLE.get())) {
+                    pending.add(neighbor);
+                } else if (state.is(Blocks.REDSTONE_LAMP)) {
+                    base.neighborChanged(neighbor, ComputerUpload.CABLE.get(), segment);
+                }
+            }
+        }
     }
 
     @Nullable
