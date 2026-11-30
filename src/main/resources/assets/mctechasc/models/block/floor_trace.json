@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "mctechasc:block/floor_trace",
+    "side": "minecraft:block/polished_deepslate",
+    "bottom": "minecraft:block/polished_deepslate"
+  }
+}

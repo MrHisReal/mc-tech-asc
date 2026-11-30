@@ -1,0 +1,4 @@
+{
+  "parent": "mctechasc:block/floor_trace",
+  "textures": {"top": "mctechasc:block/trace_elbow"}
+}

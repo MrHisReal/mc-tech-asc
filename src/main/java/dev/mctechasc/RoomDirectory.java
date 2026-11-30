@@ -8,8 +8,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 
 /** Assigns a separate interior to each computer address, including across base dimensions. */
-final class RoomDirectory extends SavedData {
-    private static final Factory<RoomDirectory> FACTORY = new Factory<>(RoomDirectory::new,
+public final class RoomDirectory extends SavedData {
+    public static final Factory<RoomDirectory> FACTORY = new Factory<>(RoomDirectory::new,
             (tag, registries) -> new RoomDirectory(tag.getCompound("rooms")));
     private final CompoundTag rooms;
 
@@ -69,6 +69,11 @@ final class RoomDirectory extends SavedData {
         if (room.contains("entry")) {
             entry = BlockPos.of(room.getLong("entry"));
             if (!room.getBoolean("rebuild")) {
+                if (!room.getBoolean("traceInstalled")) {
+                    Interior.upgradeRoomSurfaces(interior, entry);
+                    room.putBoolean("traceInstalled", true);
+                    directory.setDirty();
+                }
                 return entry;
             }
         } else if (directory.rooms.contains(address, Tag.TAG_LONG)) {
@@ -79,6 +84,7 @@ final class RoomDirectory extends SavedData {
             entry = new BlockPos(4 + (index % 4096) * 64, 64, 12 + (index / 4096) * 64);
         }
         Interior.build(interior, entry);
+        room.putBoolean("traceInstalled", true);
         room.putLong("entry", entry.asLong());
         room.remove("rebuild");
         directory.rooms.put(address, room);

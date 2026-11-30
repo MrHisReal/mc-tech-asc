@@ -8,8 +8,10 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.WallSignBlock;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.neoforged.neoforge.event.level.BlockEvent;
 
@@ -49,15 +51,7 @@ final class Interior {
             }
         }
 
-        BlockPos floor = entry.below();
-        BlockPos bend = floor.north(6);
-        for (int step = 0; step < 6; step++) {
-            level.setBlockAndUpdate(floor.north(step), Blocks.SMOOTH_QUARTZ.defaultBlockState());
-        }
-        for (int step = 1; step <= 4; step++) {
-            level.setBlockAndUpdate(bend.east(step), Blocks.SMOOTH_QUARTZ.defaultBlockState());
-        }
-        level.setBlockAndUpdate(bend, Blocks.SEA_LANTERN.defaultBlockState());
+        installRoomSurfaces(level, entry, false);
         level.setBlockAndUpdate(entry.south().above(4), Blocks.OCHRE_FROGLIGHT.defaultBlockState());
         level.setBlockAndUpdate(entry.north(6).east(4).above(4), Blocks.OCHRE_FROGLIGHT.defaultBlockState());
 
@@ -70,7 +64,34 @@ final class Interior {
         level.setBlockAndUpdate(lever, Blocks.LEVER.defaultBlockState()
                 .setValue(FaceAttachedHorizontalDirectionalBlock.FACE, AttachFace.WALL)
                 .setValue(HorizontalDirectionalBlock.FACING, Direction.WEST));
-        sign(level, lever.above(), Direction.WEST, "Base lamp");
+        level.setBlockAndUpdate(lever.above(), ComputerUpload.LAMP_DISPLAY.get().defaultBlockState());
+    }
+
+    static void upgradeRoomSurfaces(ServerLevel level, BlockPos entry) {
+        installRoomSurfaces(level, entry, true);
+    }
+
+    private static void installRoomSurfaces(ServerLevel level, BlockPos entry, boolean upgrading) {
+        BlockPos floor = entry.below();
+        BlockPos bend = floor.north(6);
+        var straight = ComputerUpload.FLOOR_TRACE.get().defaultBlockState();
+        for (int step = 0; step < 6; step++) {
+            surface(level, floor.north(step), straight.setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z),
+                    Blocks.SMOOTH_QUARTZ, upgrading);
+        }
+        surface(level, bend, ComputerUpload.TRACE_ELBOW.get().defaultBlockState(), Blocks.SEA_LANTERN, upgrading);
+        for (int step = 1; step <= 4; step++) {
+            surface(level, bend.east(step), straight.setValue(RotatedPillarBlock.AXIS, Direction.Axis.X),
+                    Blocks.SMOOTH_QUARTZ, upgrading);
+        }
+        surface(level, logoutButton(entry).west(), ComputerUpload.LOGOUT_PLATE.get().defaultBlockState(),
+                Blocks.POLISHED_DEEPSLATE, upgrading);
+    }
+
+    private static void surface(ServerLevel level, BlockPos pos, BlockState state, Block original, boolean upgrading) {
+        if (!upgrading || level.getBlockState(pos).is(original)) {
+            level.setBlockAndUpdate(pos, state);
+        }
     }
 
     private static Block wallPanel(int x, int y, int z) {
