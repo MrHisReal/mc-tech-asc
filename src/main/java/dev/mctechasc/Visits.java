@@ -1,6 +1,7 @@
 package dev.mctechasc;
 
 import javax.annotation.Nullable;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -40,6 +41,7 @@ final class Visits {
         visit.putString("dimension", base.dimension().location().toString());
         visit.putLong("computer", computer.asLong());
         visit.putLong("room", entry.asLong());
+        visit.putLong("generation", RoomDirectory.generation(interior, base, computer));
         visit.putDouble("x", player.getX());
         visit.putDouble("y", player.getY());
         visit.putDouble("z", player.getZ());
@@ -101,5 +103,37 @@ final class Visits {
         player.fallDistance = 0;
         BodyInventory.restore(player, base, visit);
         player.getPersistentData().remove(VISIT);
+    }
+
+    static void computerRemoved(ServerLevel base, BlockPos pos) {
+        ServerLevel interior = base.getServer().getLevel(INTERIOR);
+        if (interior != null) {
+            RoomDirectory.computerRemoved(interior, base, pos);
+        }
+        for (ServerPlayer player : base.getServer().getPlayerList().getPlayers()) {
+            CompoundTag visit = data(player);
+            if (visit != null && pos.asLong() == visit.getLong("computer") && base == base(player, visit)) {
+                leaveBrokenComputer(player, pos);
+            }
+        }
+    }
+
+    static void checkReturningVisit(ServerPlayer player) {
+        CompoundTag visit = data(player);
+        if (visit != null && player.level().dimension() == INTERIOR) {
+            ServerLevel base = base(player, visit);
+            BlockPos computer = BlockPos.of(visit.getLong("computer"));
+            if (base != null && (RoomDirectory.generation(player.serverLevel(), base, computer) != visit.getLong("generation")
+                    || !base.getBlockState(computer).is(ComputerUpload.COMPUTER.get()))) {
+                leaveBrokenComputer(player, computer);
+            }
+        }
+    }
+
+    private static void leaveBrokenComputer(ServerPlayer player, BlockPos computer) {
+        leave(player);
+        if (data(player) == null) {
+            player.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(computer));
+        }
     }
 }
