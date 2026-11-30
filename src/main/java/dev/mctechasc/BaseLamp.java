@@ -55,17 +55,18 @@ public final class BaseLamp {
         }
         for (ServerPlayer visitor : interior.players()) {
             CompoundTag visit = Visits.data(visitor);
-            if (visit == null || !pos.equals(lever(BlockPos.of(visit.getLong("room"))))) {
+            if (visit == null || !pos.equals(lever(Visits.entry(visit)))) {
                 continue;
             }
             ServerLevel base = Visits.base(visitor, visit);
             if (base == null) {
                 return;
             }
-            BlockPos computer = BlockPos.of(visit.getLong("computer"));
+            BlockPos computer = Visits.computer(visit);
             BlockState controls = base.getBlockState(computer);
             if (controls.is(ComputerUpload.COMPUTER.get())) {
                 base.setBlockAndUpdate(computer, controls.setValue(ComputerBlock.POWERED, state.getValue(LeverBlock.POWERED)));
+                reconnectLamps(base, computer);
             }
             return;
         }

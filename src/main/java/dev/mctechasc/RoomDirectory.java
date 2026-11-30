@@ -29,6 +29,18 @@ final class RoomDirectory extends SavedData {
         return base.dimension().location() + "/" + computer.asLong();
     }
 
+    static boolean isControlAt(ServerLevel interior, BlockPos pos) {
+        CompoundTag rooms = get(interior).rooms;
+        for (String address : rooms.getAllKeys()) {
+            long entry = rooms.contains(address, Tag.TAG_LONG)
+                    ? rooms.getLong(address) : rooms.getCompound(address).getLong("entry");
+            if (Interior.isControlAt(BlockPos.of(entry), pos)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     static long generation(ServerLevel interior, ServerLevel base, BlockPos computer) {
         return get(interior).rooms.getCompound(address(base, computer)).getLong("generation");
     }

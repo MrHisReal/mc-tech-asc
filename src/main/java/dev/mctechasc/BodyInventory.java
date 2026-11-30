@@ -2,6 +2,8 @@ package dev.mctechasc;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -26,6 +28,21 @@ final class BodyInventory {
         event.register(BODY_TICKETS);
     }
 
+    static void saveEquipment(CompoundTag visit, Inventory inventory) {
+        visit.put("inventory", inventory.save(new ListTag()));
+        visit.putInt("selected", inventory.selected);
+    }
+
+    static void loadEquipment(CompoundTag visit, Inventory inventory) {
+        inventory.load(visit.getList("inventory", CompoundTag.TAG_COMPOUND));
+        inventory.selected = visit.getInt("selected");
+    }
+
+    @Nullable
+    static UUID bodyId(CompoundTag visit) {
+        return visit.hasUUID("body") ? visit.getUUID("body") : null;
+    }
+
     static boolean leaveBody(ServerPlayer player, CompoundTag visit) {
         ServerLevel base = player.serverLevel();
         OccupantBody body = new OccupantBody(ComputerUpload.BODY.get(), base);
@@ -35,20 +52,20 @@ final class BodyInventory {
         }
         visit.putUUID("body", body.getUUID());
         Inventory inventory = player.getInventory();
-        visit.put("inventory", inventory.save(new ListTag()));
-        visit.putInt("selected", inventory.selected);
+        saveEquipment(visit, inventory);
         inventory.clearContent();
         inventory.setChanged();
         player.inventoryMenu.broadcastChanges();
-        ticket(base, visit, true);
+        ticket(base, visit, body.getUUID(), true);
         return true;
     }
 
     static void restore(ServerPlayer player, ServerLevel base, CompoundTag visit) {
-        if (!visit.hasUUID("body")) {
+        UUID bodyId = bodyId(visit);
+        if (bodyId == null) {
             return; // Visits saved before bodies were introduced retained their inventory.
         }
-        if (base.getEntity(visit.getUUID("body")) instanceof OccupantBody body) {
+        if (base.getEntity(bodyId) instanceof OccupantBody body) {
             body.discard();
         }
         Inventory inventory = player.getInventory();
@@ -58,15 +75,14 @@ final class BodyInventory {
                 acquiredInside.add(inventory.removeItemNoUpdate(slot));
             }
         }
-        inventory.load(visit.getList("inventory", CompoundTag.TAG_COMPOUND));
-        inventory.selected = visit.getInt("selected");
+        loadEquipment(visit, inventory);
         player.connection.send(new ClientboundSetCarriedItemPacket(inventory.selected));
         for (ItemStack stack : acquiredInside) {
             inventory.placeItemBackInInventory(stack);
         }
         inventory.setChanged();
         player.inventoryMenu.broadcastChanges();
-        ticket(base, visit, false);
+        ticket(base, visit, bodyId, false);
     }
 
     static void login(PlayerEvent.PlayerLoggedInEvent event) {
@@ -101,17 +117,19 @@ final class BodyInventory {
 
     private static void updateTicket(ServerPlayer player, boolean add) {
         CompoundTag visit = Visits.data(player);
-        if (visit != null && visit.hasUUID("body")) {
-            ServerLevel base = Visits.base(player, visit);
-            if (base != null) {
-                ticket(base, visit, add);
-            }
+        if (visit == null) {
+            return;
+        }
+        UUID bodyId = bodyId(visit);
+        ServerLevel base = Visits.base(player, visit);
+        if (base != null && bodyId != null) {
+            ticket(base, visit, bodyId, add);
         }
     }
 
-    private static void ticket(ServerLevel base, CompoundTag visit, boolean add) {
-        BlockPos at = BlockPos.containing(visit.getDouble("x"), visit.getDouble("y"), visit.getDouble("z"));
+    private static void ticket(ServerLevel base, CompoundTag visit, UUID bodyId, boolean add) {
+        BlockPos at = BlockPos.containing(Visits.origin(visit));
         ChunkPos chunk = new ChunkPos(at);
-        BODY_TICKETS.forceChunk(base, visit.getUUID("body"), chunk.x, chunk.z, add, true);
+        BODY_TICKETS.forceChunk(base, bodyId, chunk.x, chunk.z, add, true);
     }
 }

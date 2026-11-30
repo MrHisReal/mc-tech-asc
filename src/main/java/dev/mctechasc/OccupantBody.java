@@ -68,8 +68,12 @@ final class OccupantBody extends PathfinderMob {
             return null;
         }
         ServerPlayer player = base.getServer().getPlayerList().getPlayer(ownerId());
-        CompoundTag visit = player == null ? null : Visits.data(player);
-        return visit != null && visit.hasUUID("body") && getUUID().equals(visit.getUUID("body")) ? player : null;
+        return player != null && belongsToVisit(player) ? player : null;
+    }
+
+    private boolean belongsToVisit(ServerPlayer owner) {
+        CompoundTag visit = Visits.data(owner);
+        return visit != null && getUUID().equals(BodyInventory.bodyId(visit));
     }
 
     static void addZombieTarget(EntityJoinLevelEvent event) {
@@ -121,11 +125,8 @@ final class OccupantBody extends PathfinderMob {
         super.tick();
         if (level() instanceof ServerLevel base && ownerId() != null) {
             ServerPlayer owner = base.getServer().getPlayerList().getPlayer(ownerId());
-            if (owner != null) {
-                CompoundTag visit = Visits.data(owner);
-                if (visit == null || !visit.hasUUID("body") || !getUUID().equals(visit.getUUID("body"))) {
-                    discard();
-                }
+            if (owner != null && !belongsToVisit(owner)) {
+                discard();
             }
         }
     }

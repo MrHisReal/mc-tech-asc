@@ -11,10 +11,28 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.WallSignBlock;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.neoforged.neoforge.event.level.BlockEvent;
 
 final class Interior {
     static BlockPos logoutButton(BlockPos entry) {
         return entry.west();
+    }
+
+    static void protectControls(BlockEvent.BreakEvent event) {
+        if (event.getLevel() instanceof ServerLevel level && level.dimension() == Visits.INTERIOR
+                && RoomDirectory.isControlAt(level, event.getPos())) {
+            event.setCanceled(true);
+        }
+    }
+
+    static boolean isControlAt(BlockPos entry, BlockPos pos) {
+        return isControlOrSupport(logoutButton(entry), Direction.WEST, pos)
+                || isControlOrSupport(BaseLamp.lever(entry), Direction.EAST, pos);
+    }
+
+    private static boolean isControlOrSupport(BlockPos control, Direction backing, BlockPos pos) {
+        BlockPos support = control.relative(backing);
+        return pos.equals(control) || pos.equals(control.above()) || pos.equals(support) || pos.equals(support.above());
     }
 
     static void build(ServerLevel level, BlockPos entry) {

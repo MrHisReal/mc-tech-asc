@@ -3,7 +3,6 @@ package dev.mctechasc;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.player.Inventory;
@@ -25,8 +24,7 @@ record BodyHit(OccupantBody body, ServerPlayer owner, CompoundTag visit, DamageS
         BodyHit hit = new BodyHit(body, player, visit, source, inside);
         IN_PROGRESS.put(player, hit);
         try {
-            inventory.load(visit.getList("inventory", CompoundTag.TAG_COMPOUND));
-            inventory.selected = visit.getInt("selected");
+            BodyInventory.loadEquipment(visit, inventory);
             player.detectEquipmentUpdates();
             return player.hurt(source, amount);
         } finally {
@@ -54,7 +52,7 @@ record BodyHit(OccupantBody body, ServerPlayer owner, CompoundTag visit, DamageS
 
     private void putGearBack() {
         Inventory inventory = owner.getInventory();
-        visit.put("inventory", inventory.save(new ListTag()));
+        BodyInventory.saveEquipment(visit, inventory);
         body.showEquipment(owner);
         inventory.replaceWith(inside);
     }
