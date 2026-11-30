@@ -3,6 +3,7 @@
   "block.mctechasc.lamp_display": "Base lamp",
   "display.mctechasc.lever": "Lever",
   "display.mctechasc.cable": "Cable",
+  "display.mctechasc.narration": "%1$s. %2$s: %3$s. %4$s: %5$s.",
   "display.mctechasc.on": "ON",
   "display.mctechasc.off": "OFF",
   "display.mctechasc.no_lamp": "No cabled lamp",
