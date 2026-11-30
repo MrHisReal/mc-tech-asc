@@ -7,7 +7,9 @@ version = '0.1.0'
 group = 'dev.mctechasc'
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
-sourceSets { gameTest }
+sourceSets {
+    gameTest { compileClasspath += main.output }
+}
 
 neoForge {
     version = '21.1.217'

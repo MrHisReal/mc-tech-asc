@@ -58,9 +58,13 @@ public class ComputerBlock extends HorizontalDirectionalBlock {
     @Override
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moving) {
         super.onPlace(state, level, pos, old, moving);
-        if (level instanceof ServerLevel base && !old.is(this)) {
-            BaseLamp.reconnectLamps(base, pos);
-            updateCablePort(base, pos, state);
+        if (level instanceof ServerLevel base) {
+            if (!old.is(this)) {
+                BaseLamp.reconnectLamps(base, pos);
+                updateCablePort(base, pos, state);
+            } else if (old.getValue(POWERED) != state.getValue(POWERED)) {
+                BaseLamp.connectionChanged(base, pos);
+            }
         }
     }
 
