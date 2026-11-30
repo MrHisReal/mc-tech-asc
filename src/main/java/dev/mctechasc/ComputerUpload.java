@@ -1,13 +1,22 @@
 package dev.mctechasc;
 
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.items.wrapper.EmptyItemHandler;
 import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 @Mod(ComputerUpload.ID)
@@ -15,6 +24,10 @@ public class ComputerUpload {
     public static final String ID = "mctechasc";
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ID);
+    private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, ID);
+    static final DeferredHolder<EntityType<?>, EntityType<OccupantBody>> BODY = ENTITIES.register("occupant_body",
+            () -> EntityType.Builder.<OccupantBody>of(OccupantBody::new, MobCategory.MISC).sized(0.6F, 1.8F)
+                    .eyeHeight(1.62F).build(ID + ":occupant_body"));
     static final DeferredBlock<ComputerBlock> COMPUTER = BLOCKS.registerBlock("computer", ComputerBlock::new,
             BlockBehaviour.Properties.of().strength(2.0F).sound(SoundType.METAL));
 
@@ -25,6 +38,16 @@ public class ComputerUpload {
     public ComputerUpload(IEventBus bus) {
         BLOCKS.register(bus);
         ITEMS.register(bus);
+        ENTITIES.register(bus);
+        bus.addListener(BodyInventory::registerTickets);
+        // Hide display equipment from NeoForge's default extractable living-entity inventory.
+        bus.addListener((RegisterCapabilitiesEvent event) -> event.registerEntity(
+                Capabilities.ItemHandler.ENTITY, BODY.get(), (body, side) -> EmptyItemHandler.INSTANCE));
+        bus.addListener((EntityAttributeCreationEvent event) -> event.put(BODY.get(), Mob.createMobAttributes().build()));
+        NeoForge.EVENT_BUS.addListener(BodyInventory::login);
+        NeoForge.EVENT_BUS.addListener(BodyInventory::disconnect);
+        NeoForge.EVENT_BUS.addListener(BodyInventory::clonePlayer);
+        NeoForge.EVENT_BUS.addListener(BodyInventory::respawn);
         bus.addListener(ComputerUpload::creativeItems);
         NeoForge.EVENT_BUS.addListener(Visits::useLogout);
         NeoForge.EVENT_BUS.addListener(BaseLamp::leverChanged);
