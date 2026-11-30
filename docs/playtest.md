@@ -12,6 +12,8 @@ The runs used Minecraft 1.21.1, NeoForge 21.1.217, and Java 21 in dedicated Pris
 | Observer wake | The observer saw the body stay at the controls holding the pickaxe while the occupant walked inside. Using the body returned the occupant with 20 health and both stacks intact. |
 | Zombie wake | A zombie attacked the body. The occupant returned to the controls with 17 health and both stacks intact. |
 | Break before and after the flip | In two fresh runs, the observer broke the occupied computer. Both times the player faced its former position with 20 health, the original pickaxe damage, and seven dust. They walked and placed one dust immediately. The lamp stayed dark in the first run and lit in the second. [View after the lit break](playtest/break-on-return.png) |
+| Mining the exit | A survival player tried to mine the logout button and its backing. Both stayed in place, and the button still returned the player to the base. |
+| Two computers sharing a lamp | The shared lamp stayed lit when the powered computer broke. Switching the second computer's lever on and then off turned the same lamp dark. |
 
 ## Resume a saved visit
 
