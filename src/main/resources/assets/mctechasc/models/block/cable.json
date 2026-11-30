@@ -1,1 +1,19 @@
-{"parent":"minecraft:block/cube_all","textures":{"all":"mctechasc:block/cable"}}
+{
+  "loader": "neoforge:composite",
+  "textures": {"particle": "mctechasc:block/cable"},
+  "children": {
+    "core_z": {"parent": "mctechasc:block/cable_core"},
+    "core_x": {"parent": "mctechasc:block/cable_core", "transform": {"origin": "center", "rotation": [0, -90, 0]}},
+    "core_y": {"parent": "mctechasc:block/cable_core", "transform": {"origin": "center", "rotation": [90, 0, 0]}},
+    "north": {"parent": "mctechasc:block/cable_arm"},
+    "south": {"parent": "mctechasc:block/cable_arm", "transform": {"origin": "center", "rotation": [0, 180, 0]}},
+    "east": {"parent": "mctechasc:block/cable_arm", "transform": {"origin": "center", "rotation": [0, -90, 0]}},
+    "west": {"parent": "mctechasc:block/cable_arm", "transform": {"origin": "center", "rotation": [0, 90, 0]}},
+    "up": {"parent": "mctechasc:block/cable_arm", "transform": {"origin": "center", "rotation": [90, 0, 0]}},
+    "down": {"parent": "mctechasc:block/cable_arm", "transform": {"origin": "center", "rotation": [-90, 0, 0]}},
+    "north_collar": {"parent": "mctechasc:block/cable_collar"},
+    "south_collar": {"parent": "mctechasc:block/cable_collar", "transform": {"origin": "center", "rotation": [0, 180, 0]}},
+    "east_collar": {"parent": "mctechasc:block/cable_collar", "transform": {"origin": "center", "rotation": [0, -90, 0]}},
+    "west_collar": {"parent": "mctechasc:block/cable_collar", "transform": {"origin": "center", "rotation": [0, 90, 0]}}
+  }
+}

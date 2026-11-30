@@ -1,0 +1,18 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle": "#jacket", "jacket": "mctechasc:block/cable", "end": "mctechasc:block/cable_end"},
+  "elements": [
+    {
+      "from": [5, 5, 5],
+      "to": [11, 11, 11],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 16], "texture": "#end"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#end"},
+        "east": {"uv": [3, 0, 16, 16], "texture": "#jacket"},
+        "west": {"uv": [3, 0, 16, 16], "texture": "#jacket"},
+        "up": {"uv": [3, 0, 16, 16], "texture": "#jacket", "rotation": 90},
+        "down": {"uv": [3, 0, 16, 16], "texture": "#jacket", "rotation": 90}
+      }
+    }
+  ]
+}
