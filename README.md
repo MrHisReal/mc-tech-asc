@@ -9,6 +9,6 @@ Use a Java 21 JDK. Run `gradlew.bat build` on Windows or `./gradlew build` on ma
 ## Take a first visit
 
 1. Find **Computer** in the **Redstone Blocks** creative tab, or use `/give @s mctechasc:computer`.
-2. Place the computer, put a redstone lamp beside it, and use the front screen. The computer also works on its own.
-3. Inside, follow the pale floor strip to the lit bend. Turn right and use the lever marked **Base lamp**.
-4. Retrace the strip and press **Log out**. You return to your equipment at the controls, beside the lamp you switched on.
+2. Place the computer and put a redstone lamp beside it. To control a distant lamp too, take **Cable** from the same tab. Start on the back of the computer, opposite its screen, and place a single run of face-touching cable blocks to the distant lamp. The computer also works on its own.
+3. Use the front screen. Inside, follow the pale floor strip to the lit bend and turn right. The **Base lamp** sign gives the distant lamp's direction and distance. Flip the lever to switch both lamps.
+4. Retrace the strip and press **Log out** to see the result. Break a cable segment to disconnect the distant lamp. Replace it to restore the current lever setting.
