@@ -2,7 +2,124 @@
   "parent": "minecraft:block/orientable",
   "textures": {
     "front": "mctechasc:block/computer_front",
+    "rear": "mctechasc:block/computer_rear",
     "side": "mctechasc:block/computer_side",
-    "top": "mctechasc:block/computer_top"
-  }
+    "top": "mctechasc:block/computer_top",
+    "particle": "#side"
+  },
+  "elements": [
+    {
+      "name": "Chassis",
+      "from": [0, 0, 1],
+      "to": [16, 16, 15],
+      "faces": {
+        "north": { "texture": "#front" },
+        "south": { "texture": "#rear" },
+        "west": { "texture": "#side", "cullface": "west" },
+        "east": { "texture": "#side", "cullface": "east" },
+        "up": { "texture": "#top", "cullface": "up" },
+        "down": { "texture": "#top", "cullface": "down" }
+      }
+    },
+    {
+      "name": "Brow",
+      "from": [0, 12, 0],
+      "to": [16, 16, 1],
+      "faces": {
+        "north": { "texture": "#front", "cullface": "north" },
+        "west": { "texture": "#side", "cullface": "west" },
+        "east": { "texture": "#side", "cullface": "east" },
+        "up": { "texture": "#top", "cullface": "up" },
+        "down": { "texture": "#top" }
+      }
+    },
+    {
+      "name": "Lower fascia",
+      "from": [0, 0, 0],
+      "to": [16, 6, 1],
+      "faces": {
+        "north": { "texture": "#front", "cullface": "north" },
+        "west": { "texture": "#side", "cullface": "west" },
+        "east": { "texture": "#side", "cullface": "east" },
+        "up": { "texture": "#top" },
+        "down": { "texture": "#top", "cullface": "down" }
+      }
+    },
+    {
+      "name": "Left jamb",
+      "from": [0, 6, 0],
+      "to": [2, 12, 1],
+      "faces": {
+        "north": { "texture": "#front", "cullface": "north" },
+        "west": { "texture": "#side", "cullface": "west" },
+        "east": { "texture": "#side" }
+      }
+    },
+    {
+      "name": "Right jamb",
+      "from": [14, 6, 0],
+      "to": [16, 12, 1],
+      "faces": {
+        "north": { "texture": "#front", "cullface": "north" },
+        "west": { "texture": "#side" },
+        "east": { "texture": "#side", "cullface": "east" }
+      }
+    },
+    {
+      "name": "Rear upper plate",
+      "from": [0, 13, 15],
+      "to": [16, 16, 16],
+      "faces": {
+        "south": { "texture": "#rear", "cullface": "south" },
+        "west": { "texture": "#side", "cullface": "west" },
+        "east": { "texture": "#side", "cullface": "east" },
+        "up": { "texture": "#top", "cullface": "up" },
+        "down": { "texture": "#top" }
+      }
+    },
+    {
+      "name": "Rear lower plate",
+      "from": [0, 0, 15],
+      "to": [16, 3, 16],
+      "faces": {
+        "south": { "texture": "#rear", "cullface": "south" },
+        "west": { "texture": "#side", "cullface": "west" },
+        "east": { "texture": "#side", "cullface": "east" },
+        "up": { "texture": "#top" },
+        "down": { "texture": "#top", "cullface": "down" }
+      }
+    },
+    {
+      "name": "Rear left cheek",
+      "from": [0, 3, 15],
+      "to": [3, 13, 16],
+      "faces": {
+        "south": { "texture": "#rear", "cullface": "south" },
+        "west": { "texture": "#side", "cullface": "west" },
+        "east": { "texture": "#side" }
+      }
+    },
+    {
+      "name": "Rear right cheek",
+      "from": [13, 3, 15],
+      "to": [16, 13, 16],
+      "faces": {
+        "south": { "texture": "#rear", "cullface": "south" },
+        "west": { "texture": "#side" },
+        "east": { "texture": "#side", "cullface": "east" }
+      }
+    },
+    {
+      "name": "Socket pins",
+      "from": [6, 6, 15],
+      "to": [10, 10, 16],
+      "faces": {
+        "south": { "texture": "#rear", "cullface": "south" },
+        "west": { "texture": "#side" },
+        "east": { "texture": "#side" },
+        "up": { "texture": "#top" },
+        "down": { "texture": "#top" }
+      }
+    }
+  ]
 }
