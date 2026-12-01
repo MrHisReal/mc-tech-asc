@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "facing=north,lit=false": { "model": "mctechasc:block/aether_core" },
+    "facing=north,lit=true": { "model": "mctechasc:block/aether_core_active" },
+    "facing=east,lit=false": { "model": "mctechasc:block/aether_core", "y": 90 },
+    "facing=east,lit=true": { "model": "mctechasc:block/aether_core_active", "y": 90 },
+    "facing=south,lit=false": { "model": "mctechasc:block/aether_core", "y": 180 },
+    "facing=south,lit=true": { "model": "mctechasc:block/aether_core_active", "y": 180 },
+    "facing=west,lit=false": { "model": "mctechasc:block/aether_core", "y": 270 },
+    "facing=west,lit=true": { "model": "mctechasc:block/aether_core_active", "y": 270 }
+  }
+}

@@ -1,0 +1,147 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#lid",
+    "plate": "mctechasc:block/aether_core_plate",
+    "lid": "mctechasc:block/aether_core_lid",
+    "recess": "mctechasc:block/aether_core_recess",
+    "mint": "mctechasc:block/aether_core_mint",
+    "rail": "#recess"
+  },
+  "elements": [
+    {
+      "name": "Foot",
+      "from": [0,0,0], "to": [16,2.5,16],
+      "faces": {
+        "north": { "texture": "#lid" },
+        "south": { "texture": "#lid" },
+        "west": { "texture": "#lid" },
+        "east": { "texture": "#lid" },
+        "up": { "texture": "#lid" },
+        "down": { "texture": "#lid" }
+      }
+    },
+    {
+      "name": "Lower rim",
+      "from": [0,2.5,0], "to": [16,4.5,16],
+      "faces": {
+        "north": { "texture": "#plate" },
+        "south": { "texture": "#plate" },
+        "west": { "texture": "#plate" },
+        "east": { "texture": "#plate" },
+        "up": { "texture": "#plate" },
+        "down": { "texture": "#plate" }
+      }
+    },
+    {
+      "name": "Recessed housing",
+      "from": [0.8,4.5,1.6], "to": [15.2,10.5,14.5],
+      "faces": {
+        "north": { "texture": "#recess" },
+        "south": { "texture": "#recess" },
+        "west": { "texture": "#recess" },
+        "east": { "texture": "#recess" },
+        "up": { "texture": "#recess" },
+        "down": { "texture": "#recess" }
+      }
+    },
+    {
+      "name": "Left upright",
+      "from": [0.75,4.5,0.65], "to": [2.25,10.5,2],
+      "faces": {
+        "north": { "texture": "#lid" },
+        "south": { "texture": "#lid" },
+        "west": { "texture": "#lid" },
+        "east": { "texture": "#lid" },
+        "up": { "texture": "#lid" },
+        "down": { "texture": "#lid" }
+      }
+    },
+    {
+      "name": "Right upright",
+      "from": [13.75,4.5,0.65], "to": [15.25,10.5,2],
+      "faces": {
+        "north": { "texture": "#lid" },
+        "south": { "texture": "#lid" },
+        "west": { "texture": "#lid" },
+        "east": { "texture": "#lid" },
+        "up": { "texture": "#lid" },
+        "down": { "texture": "#lid" }
+      }
+    },
+    {
+      "name": "Service lip",
+      "from": [3,4.5,0], "to": [13,5.25,2],
+      "faces": {
+        "north": { "texture": "#plate" },
+        "south": { "texture": "#plate" },
+        "west": { "texture": "#plate" },
+        "east": { "texture": "#plate" },
+        "up": { "texture": "#plate" },
+        "down": { "texture": "#plate" }
+      }
+    },
+    {
+      "name": "Shoulder",
+      "from": [0.6,9.75,0.5], "to": [15.4,11,15.5],
+      "faces": {
+        "north": { "texture": "#lid" },
+        "south": { "texture": "#lid" },
+        "west": { "texture": "#lid" },
+        "east": { "texture": "#lid" },
+        "up": { "texture": "#lid" },
+        "down": { "texture": "#lid" }
+      }
+    },
+    {
+      "name": "Upper band",
+      "from": [0,10.75,0.15], "to": [16,14.75,15.85],
+      "faces": {
+        "north": { "texture": "#plate" },
+        "south": { "texture": "#plate" },
+        "west": { "texture": "#plate" },
+        "east": { "texture": "#plate" },
+        "up": { "texture": "#plate" },
+        "down": { "texture": "#plate" }
+      }
+    },
+    {
+      "name": "Cap",
+      "from": [0.75,14.75,0.9], "to": [15.25,16,15.1],
+      "faces": {
+        "north": { "texture": "#lid" },
+        "south": { "texture": "#lid" },
+        "west": { "texture": "#lid" },
+        "east": { "texture": "#lid" },
+        "up": { "texture": "#lid" },
+        "down": { "texture": "#lid" }
+      }
+    },
+    {
+      "name": "Front rail",
+      "from": [1.7,11.7,0.08], "to": [14.3,12.45,0.15],
+      "shade": false, "neoforge_data": { "block_light": 15, "sky_light": 15, "ambient_occlusion": false },
+      "faces": {
+        "north": { "texture": "#rail" },
+        "south": { "texture": "#rail" },
+        "west": { "texture": "#rail" },
+        "east": { "texture": "#rail" },
+        "up": { "texture": "#rail" },
+        "down": { "texture": "#rail" }
+      }
+    },
+    {
+      "name": "Waiting indicator",
+      "from": [7.375,11.45,0.03], "to": [8.625,12.7,0.08],
+      "shade": false, "neoforge_data": { "block_light": 15, "sky_light": 15, "ambient_occlusion": false },
+      "faces": {
+        "north": { "texture": "#mint" },
+        "south": { "texture": "#mint" },
+        "west": { "texture": "#mint" },
+        "east": { "texture": "#mint" },
+        "up": { "texture": "#mint" },
+        "down": { "texture": "#mint" }
+      }
+    }
+  ]
+}

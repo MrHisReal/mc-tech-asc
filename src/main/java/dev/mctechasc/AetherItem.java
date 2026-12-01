@@ -16,7 +16,15 @@ final class AetherItem extends Item {
     }
 
     List<ItemStack> inventoryForms() {
-        return List.of(getDefaultInstance(), inForm(LIQUID), inForm(GAS));
+        return List.of(getDefaultInstance(), liquid(), inForm(GAS));
+    }
+
+    boolean isMatter(ItemStack stack) {
+        return stack.is(this) && stack.getOrDefault(DataComponents.CUSTOM_MODEL_DATA, CustomModelData.DEFAULT).value() == 0;
+    }
+
+    ItemStack liquid() {
+        return inForm(LIQUID);
     }
 
     private ItemStack inForm(CustomModelData form) {

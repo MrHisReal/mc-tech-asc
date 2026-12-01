@@ -1,0 +1,4 @@
+{
+  "parent": "mctechasc:block/aether_core",
+  "textures": { "rail": "#mint" }
+}

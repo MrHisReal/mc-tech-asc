@@ -29,8 +29,12 @@ public class ComputerUpload {
     public static final String ID = "mctechasc";
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ID);
-    private static final DeferredItem<AetherItem> AETHER = ITEMS.registerItem("aether", AetherItem::new);
+    static final DeferredItem<AetherItem> AETHER = ITEMS.registerItem("aether", AetherItem::new);
     private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ID);
+    static final DeferredBlock<AetherCoreBlock> AETHER_CORE = BLOCKS.registerBlock("aether_core", AetherCoreBlock::new,
+            BlockBehaviour.Properties.of().strength(2.0F).sound(SoundType.METAL).noOcclusion());
+    static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AetherCoreEntity>> AETHER_CORE_ENTITY =
+            BLOCK_ENTITIES.register("aether_core", () -> BlockEntityType.Builder.of(AetherCoreEntity::new, AETHER_CORE.get()).build(null));
     static final DeferredBlock<LampDisplayBlock> LAMP_DISPLAY = BLOCKS.registerBlock("lamp_display", LampDisplayBlock::new,
             BlockBehaviour.Properties.of().strength(2.0F).sound(SoundType.METAL).noOcclusion());
     static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LampDisplayEntity>> LAMP_DISPLAY_ENTITY =
@@ -56,6 +60,7 @@ public class ComputerUpload {
             BlockBehaviour.Properties.of().strength(1.0F).sound(SoundType.METAL).isRedstoneConductor((s, l, p) -> false));
 
     static {
+        ITEMS.registerSimpleBlockItem("aether_core", AETHER_CORE);
         ITEMS.registerSimpleBlockItem("computer", COMPUTER);
         ITEMS.registerSimpleBlockItem("cable", CABLE);
     }
@@ -88,6 +93,7 @@ public class ComputerUpload {
             event.acceptAll(AETHER.get().inventoryForms());
         }
         if (event.getTabKey() == CreativeModeTabs.REDSTONE_BLOCKS) {
+            event.accept(AETHER_CORE.get());
             event.accept(COMPUTER.get());
             event.accept(CABLE.get());
         }
