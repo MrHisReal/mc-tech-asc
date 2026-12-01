@@ -1,30 +1,17 @@
 package dev.mctechasc.tests;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
+import static dev.mctechasc.tests.AetherCoreTestFixture.*;
+
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomModelData;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 @GameTestHolder("mctechasc_tests")
 @PrefixGameTestTemplate(false)
 public class AetherCoreDepositGameTests {
-    private static final BlockPos CORE = new BlockPos(3, 2, 3);
-    private static final int MATTER = 0;
-    private static final int LIQUID = 1;
-    private static final int GAS = 2;
-
     @GameTest(template = "cable_room", timeoutTicks = 400)
     public static void waitingCoreAcceptsMatter(GameTestHelper test) {
         verifyRepeatDeposit(test, MATTER);
@@ -97,34 +84,5 @@ public class AetherCoreDepositGameTests {
                     assertWaiting(test);
                 })
                 .thenSucceed();
-    }
-
-    private static ServerPlayer placeCore(GameTestHelper test) {
-        var player = test.makeMockServerPlayerInLevel();
-        player.setGameMode(GameType.SURVIVAL);
-        var standing = test.absolutePos(CORE.north(2));
-        test.setBlock(CORE.north(2).below(), Blocks.SMOOTH_STONE);
-        player.teleportTo(standing.getX() + 0.5, standing.getY(), standing.getZ() + 0.5);
-        test.setBlock(CORE.below(), Blocks.SMOOTH_STONE);
-        var coreItem = BuiltInRegistries.ITEM.get(ResourceLocation.parse("mctechasc:aether_core"));
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(coreItem));
-        CableTestFixture.use(player, test.absolutePos(CORE.below()), Direction.UP);
-        return player;
-    }
-
-    private static ItemStack aether(int form, int count) {
-        var stack = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("mctechasc:aether")), count);
-        if (form != MATTER) stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(form));
-        return stack;
-    }
-
-    private static void deposit(GameTestHelper test, ServerPlayer player, ItemStack stack) {
-        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
-        CableTestFixture.use(player, test.absolutePos(CORE), Direction.NORTH);
-    }
-
-    private static void assertWaiting(GameTestHelper test) {
-        test.assertBlockState(CORE, state -> !state.getValue(BlockStateProperties.LIT),
-                () -> "The Core rail must return to its waiting state");
     }
 }

@@ -6,8 +6,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
@@ -28,7 +28,7 @@ public class AetherCoreReachGameTests {
         var spare = CORE.west();
         for (var pos : new BlockPos[]{marked, next, spare}) test.setBlock(pos.below(), Blocks.SMOOTH_STONE);
         test.setBlock(marked, Blocks.STONE);
-        offerMatter(test, player);
+        deposit(test, player, aether(MATTER, 1));
         test.assertTrue(player.getMainHandItem().isEmpty(), "The marked stone must already have a deposit");
         test.assertBlockProperty(CORE, BlockStateProperties.LIT, true);
         test.setBlock(spare, Blocks.STONE);
@@ -37,6 +37,12 @@ public class AetherCoreReachGameTests {
         test.assertBlockPresent(Blocks.AIR, marked);
 
         test.startSequence()
+                .thenIdle(15)
+                .thenExecute(() -> {
+                    test.assertBlockProperty(CORE, BlockStateProperties.LIT, true);
+                    test.assertBlockPresent(Blocks.STONE, next);
+                    test.assertFalse(hasAetherDrops(test, marked), "Mining the marked stone must not yield Aether");
+                })
                 .thenWaitUntil(() -> {
                     test.assertTrue(hasAetherDrops(test, next), "The original deposit must yield Aether at the east stone");
                     test.assertBlockPresent(Blocks.AIR, next);
@@ -90,7 +96,7 @@ public class AetherCoreReachGameTests {
                     player.teleportTo(standing.getX() + 0.5, standing.getY(), standing.getZ() + 0.5);
                     CableTestFixture.use(player, test.absolutePos(beyond), Direction.EAST);
                     test.assertBlockPresent(coreBlock, moved);
-                    offerMatter(test, player, moved);
+                    deposit(test, player, moved, aether(MATTER, 1));
                 })
                 .thenWaitUntil(() -> {
                     test.assertBlockPresent(Blocks.AIR, beyond);

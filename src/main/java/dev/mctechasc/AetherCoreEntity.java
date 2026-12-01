@@ -8,6 +8,7 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -26,6 +27,7 @@ final class AetherCoreEntity extends BlockEntity {
     private final Set<BlockPos> clearedOffsets = new HashSet<>();
     private BlockPos targetOffset;
     private Direction travelDirection;
+    private ItemStack deposit = ItemStack.EMPTY;
     private boolean folding;
     private boolean hasAbsorbedStone;
     private long phaseStart;
@@ -44,8 +46,20 @@ final class AetherCoreEntity extends BlockEntity {
         return hasAbsorbedStone ? stack.is(aether) : aether.isMatter(stack);
     }
 
-    boolean markStone(ServerLevel level) {
-        if (targetOffset != null) return false;
+    void markStone(ServerLevel level, ItemStack offered) {
+        if (targetOffset == null && selectNextStone(level)) {
+            deposit = offered.split(1);
+            startMark(level);
+        }
+    }
+
+    private void startMark(ServerLevel level) {
+        phaseStart = level.getGameTime();
+        updateRail(level, true);
+        level.scheduleTick(worldPosition, getBlockState().getBlock(), 1);
+    }
+
+    private boolean selectNextStone(ServerLevel level) {
         record Step(BlockPos offset, int distance) {}
         var frontier = new ArrayDeque<Step>();
         var visited = new HashSet<BlockPos>();
@@ -63,9 +77,6 @@ final class AetherCoreEntity extends BlockEntity {
                 if (state.is(Blocks.STONE)) {
                     targetOffset = offset;
                     travelDirection = side;
-                    phaseStart = level.getGameTime();
-                    updateRail(level, true);
-                    level.scheduleTick(worldPosition, getBlockState().getBlock(), 1);
                     return true;
                 }
                 if (state.isAir() && clearedOffsets.contains(offset)) {
@@ -76,15 +87,23 @@ final class AetherCoreEntity extends BlockEntity {
         return false;
     }
 
+    boolean marksIntactStone(Level level) {
+        return targetOffset != null && !folding && !deposit.isEmpty()
+                && level.getBlockState(worldPosition.offset(targetOffset)).is(Blocks.STONE);
+    }
+
+    ItemStack cancelDeposit(ServerLevel level) {
+        var refund = deposit;
+        waitForDeposit(level);
+        return refund;
+    }
+
     void advance(ServerLevel level) {
         if (targetOffset == null) return;
         BlockPos stone = worldPosition.offset(targetOffset);
         if (!folding && !level.getBlockState(stone).is(Blocks.STONE)) {
-            targetOffset = null;
-            if (!markStone(level)) {
-                travelDirection = null;
-                updateRail(level, false);
-            }
+            if (selectNextStone(level)) startMark(level);
+            else waitForDeposit(level);
             return;
         }
         long remaining = phaseStart + (folding ? FOLD_TICKS : MARK_TICKS) - level.getGameTime();
@@ -105,9 +124,14 @@ final class AetherCoreEntity extends BlockEntity {
             clearedOffsets.add(targetOffset);
             hasAbsorbedStone = true;
         }
+        waitForDeposit(level);
+    }
+
+    private void waitForDeposit(ServerLevel level) {
         targetOffset = null;
         travelDirection = null;
         folding = false;
+        deposit = ItemStack.EMPTY;
         updateRail(level, false);
     }
 
@@ -141,14 +165,15 @@ final class AetherCoreEntity extends BlockEntity {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putLongArray("cleared_offsets", clearedOffsets.stream().mapToLong(BlockPos::asLong).toArray());
-        saveMark(tag);
+        saveMark(tag, registries);
     }
 
-    private void saveMark(CompoundTag tag) {
+    private void saveMark(CompoundTag tag, HolderLookup.Provider registries) {
         // NeoForge skips empty update packets. Send the waiting state to clear the client fold.
         tag.putBoolean("folding", folding);
         tag.putBoolean("has_absorbed_stone", hasAbsorbedStone);
         if (targetOffset != null) {
+            if (!deposit.isEmpty()) tag.put("deposit", deposit.save(registries));
             tag.putString("target", travelDirection.getSerializedName());
             tag.putLong("target_offset", targetOffset.asLong());
             tag.putLong("phase_start", phaseStart);
@@ -170,12 +195,13 @@ final class AetherCoreEntity extends BlockEntity {
         folding = targetOffset != null && tag.getBoolean("folding");
         hasAbsorbedStone = tag.getBoolean("has_absorbed_stone");
         phaseStart = tag.getLong("phase_start");
+        deposit = ItemStack.parseOptional(registries, tag.getCompound("deposit"));
     }
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         var tag = new CompoundTag();
-        saveMark(tag);
+        saveMark(tag, registries);
         return tag;
     }
 
