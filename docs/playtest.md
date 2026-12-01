@@ -1,5 +1,19 @@
 # Computer upload playtest
 
+## Aether Core absorption
+
+In a fresh Survival world on Minecraft 1.21.1 and NeoForge 21.1.217, the player placed an Aether Core with ordinary stone on its east face. The client held the same standing-height camera at a 70° field of view for the first conversion. The screenshots show the final run on `f6923fb`.
+
+| Player action | Observed in the client |
+| --- | --- |
+| Face the Core and use one unit from a stack of four Matter. | The single mint square became a lit rail. A stepped seam crossed the east stone while it was still intact. Three Matter remained in hand. [Waiting](playtest/aether-core/waiting.png) · [Marked stone](playtest/aether-core/active-seam.png) |
+| Watch the target, then place another stone west of the Core. | The east stone folded in place and left one Matter and one Liquid. Both stayed in the cleared footprint. The west stone stayed intact for nine seconds with the stack still in hand. [Fold](playtest/aether-core/fold.png) · [Drops](playtest/aether-core/drops.png) |
+| Walk into the east footprint, return to the Core, and use one more Matter. | The player collected both drops, bringing the inventory to four Matter and one Liquid. The second deposit converted the west stone. |
+
+In a second run, the player left the east-side drops on the ground and marked the west stone three times, paying with Matter, Liquid, then Gas. Each empty-hand tap returned one unit of the same form. From the fixed camera, the seam disappeared, the rail returned to one square, and the west stone stayed intact. The player could still walk east to collect the first yield. [Gas deposit](playtest/aether-core/marked-gas.png) · [After cancellation](playtest/aether-core/cancelled-gas.png)
+
+In a follow-up Survival run, the player aimed at the Core with four Matter and held Use for 7.5 seconds. Only the east stone folded. The west stone stayed intact, the rail returned to waiting, and three Matter remained in the stack. A fresh press with a single Matter then marked a stone at the end of an enclosed passage. Holding Use with the now-empty hand kept the mark active. The stepped seam appeared on the only exposed face before the stone folded. [Tunnel before deposit](playtest/aether-core/tunnel-waiting.png) · [Marked tunnel face](playtest/aether-core/tunnel-marked.png)
+
 ## Field-service terminal visit
 
 Two Minecraft Java 1.21.1 clients running NeoForge 21.1.217 shared a fresh Creative world over loopback. The west-facing computer stood at `(0, 100, 0)`. A lamp touched its north face, and three straight cables joined its rear socket to a lamp at `(4, 100, 0)`. The physical lever was the only power source.

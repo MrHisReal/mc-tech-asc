@@ -1,5 +1,7 @@
 package dev.mctechasc;
 
+import static dev.mctechasc.AetherForm.*;
+
 import java.util.List;
 
 import net.minecraft.core.component.DataComponents;
@@ -8,30 +10,25 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomModelData;
 
 final class AetherItem extends Item {
-    private static final CustomModelData LIQUID = new CustomModelData(1);
-    private static final CustomModelData GAS = new CustomModelData(2);
-
     AetherItem(Properties properties) {
         super(properties);
     }
 
     List<ItemStack> inventoryForms() {
-        return List.of(getDefaultInstance(), inForm(LIQUID), inForm(GAS));
+        return List.of(MATTER.stack(1), LIQUID.stack(1), GAS.stack(1));
     }
 
-    private ItemStack inForm(CustomModelData form) {
-        ItemStack stack = getDefaultInstance();
-        stack.set(DataComponents.CUSTOM_MODEL_DATA, form);
-        return stack;
+    boolean isMatter(ItemStack stack) {
+        return stack.is(this) && stack.getOrDefault(DataComponents.CUSTOM_MODEL_DATA, CustomModelData.DEFAULT).equals(MATTER.model);
     }
 
     @Override
     public String getDescriptionId(ItemStack stack) {
         int form = stack.getOrDefault(DataComponents.CUSTOM_MODEL_DATA, CustomModelData.DEFAULT).value();
-        if (form >= GAS.value()) {
+        if (form >= GAS.model.value()) {
             return getDescriptionId() + ".gas";
         }
-        if (form == LIQUID.value()) {
+        if (form == LIQUID.model.value()) {
             return getDescriptionId() + ".liquid";
         }
         return getDescriptionId();
