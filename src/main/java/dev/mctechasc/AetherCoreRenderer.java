@@ -43,24 +43,25 @@ final class AetherCoreRenderer implements BlockEntityRenderer<AetherCoreEntity> 
     @Override
     public AABB getRenderBoundingBox(AetherCoreEntity core) {
         var bounds = new AABB(core.getBlockPos());
-        var side = core.target();
-        return side == null ? bounds : bounds.expandTowards(side.getStepX(), side.getStepY(), side.getStepZ()).inflate(0.01);
+        var offset = core.targetOffset();
+        return offset == null ? bounds : bounds.expandTowards(offset.getX(), offset.getY(), offset.getZ()).inflate(0.01);
     }
 
     @Override
     public void render(AetherCoreEntity core, float partialTick, PoseStack pose, MultiBufferSource buffers,
                        int light, int overlay) {
-        var side = core.target();
+        var offset = core.targetOffset();
         var level = core.getLevel();
-        if (side == null || level == null) return;
-        var target = core.getBlockPos().relative(side);
+        if (offset == null || level == null) return;
+        var target = core.getBlockPos().offset(offset);
         float age = (level.getGameTime() - core.phaseStart()) + partialTick;
         pose.pushPose();
-        pose.translate(side.getStepX(), side.getStepY(), side.getStepZ());
+        pose.translate(offset.getX(), offset.getY(), offset.getZ());
         if (core.folding()) {
             renderFold(pose, buffers, LevelRenderer.getLightColor(level, target), overlay,
                     Mth.clamp(age / AetherCoreEntity.FOLD_TICKS, 0, 1));
         } else if (level.getBlockState(target).is(Blocks.STONE)) {
+            var side = core.travelDirection();
             var front = core.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
             var face = exposedFace(level, target, side, front);
             renderSeam(pose, buffers.getBuffer(MINT), side, face, Mth.clamp(age / 10, 0, 1));

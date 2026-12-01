@@ -52,7 +52,7 @@ public class AetherCoreCancellationGameTests {
     private static void cancelAfterAbsorption(GameTestHelper test, int form) {
         var player = placeCore(test);
         var footprint = CORE.east();
-        var stone = CORE.south();
+        var stone = footprint.south();
         test.setBlock(footprint.below(), Blocks.SMOOTH_STONE);
         test.setBlock(footprint, Blocks.STONE);
         deposit(test, player, aether(MATTER, 1));
