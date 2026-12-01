@@ -46,14 +46,16 @@ final class AetherCoreEntity extends BlockEntity {
 
     boolean markStone(ServerLevel level) {
         if (targetOffset != null) return false;
-        var frontier = new ArrayDeque<BlockPos>();
+        record Step(BlockPos offset, int distance) {}
+        var frontier = new ArrayDeque<Step>();
         var visited = new HashSet<BlockPos>();
-        frontier.add(BlockPos.ZERO);
+        frontier.add(new Step(BlockPos.ZERO, 0));
         visited.add(BlockPos.ZERO);
         while (!frontier.isEmpty()) {
             var from = frontier.removeFirst();
+            if (from.distance() >= AetherCoreBlock.REACH) break;
             for (var side : NEIGHBORS) {
-                var offset = from.relative(side);
+                var offset = from.offset().relative(side);
                 if (!visited.add(offset)) continue;
                 var pos = worldPosition.offset(offset);
                 if (!level.isLoaded(pos)) continue;
@@ -63,10 +65,12 @@ final class AetherCoreEntity extends BlockEntity {
                     travelDirection = side;
                     phaseStart = level.getGameTime();
                     updateRail(level, true);
-                    level.scheduleTick(worldPosition, getBlockState().getBlock(), MARK_TICKS);
+                    level.scheduleTick(worldPosition, getBlockState().getBlock(), 1);
                     return true;
                 }
-                if (state.isAir() && clearedOffsets.contains(offset)) frontier.addLast(offset);
+                if (state.isAir() && clearedOffsets.contains(offset)) {
+                    frontier.addLast(new Step(offset, from.distance() + 1));
+                }
             }
         }
         return false;
@@ -74,13 +78,21 @@ final class AetherCoreEntity extends BlockEntity {
 
     void advance(ServerLevel level) {
         if (targetOffset == null) return;
-        long remaining = phaseStart + (folding ? FOLD_TICKS : MARK_TICKS) - level.getGameTime();
-        if (remaining > 0) {
-            level.scheduleTick(worldPosition, getBlockState().getBlock(), (int) remaining);
+        BlockPos stone = worldPosition.offset(targetOffset);
+        if (!folding && !level.getBlockState(stone).is(Blocks.STONE)) {
+            targetOffset = null;
+            if (!markStone(level)) {
+                travelDirection = null;
+                updateRail(level, false);
+            }
             return;
         }
-        BlockPos stone = worldPosition.offset(targetOffset);
-        if (!folding && level.getBlockState(stone).is(Blocks.STONE) && level.removeBlock(stone, false)) {
+        long remaining = phaseStart + (folding ? FOLD_TICKS : MARK_TICKS) - level.getGameTime();
+        if (remaining > 0) {
+            level.scheduleTick(worldPosition, getBlockState().getBlock(), folding ? (int) remaining : 1);
+            return;
+        }
+        if (!folding && level.removeBlock(stone, false)) {
             folding = true;
             phaseStart = level.getGameTime();
             setChanged();
@@ -116,7 +128,13 @@ final class AetherCoreEntity extends BlockEntity {
 
     private void updateRail(ServerLevel level, boolean active) {
         setChanged();
-        level.setBlock(worldPosition, getBlockState().setValue(AetherCoreBlock.LIT, active), Block.UPDATE_ALL);
+        var state = getBlockState();
+        if (state.getValue(AetherCoreBlock.LIT) == active) {
+            // Retargeting keeps the rail lit, but the client still needs the new seam.
+            level.sendBlockUpdated(worldPosition, state, state, Block.UPDATE_CLIENTS);
+        } else {
+            level.setBlock(worldPosition, state.setValue(AetherCoreBlock.LIT, active), Block.UPDATE_ALL);
+        }
     }
 
     @Override

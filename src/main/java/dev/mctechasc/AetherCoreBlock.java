@@ -20,7 +20,8 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
-final class AetherCoreBlock extends HorizontalDirectionalBlock implements EntityBlock {
+public final class AetherCoreBlock extends HorizontalDirectionalBlock implements EntityBlock {
+    public static final int REACH = 8;
     private static final MapCodec<AetherCoreBlock> CODEC = simpleCodec(AetherCoreBlock::new);
     static final BooleanProperty LIT = BlockStateProperties.LIT;
 
