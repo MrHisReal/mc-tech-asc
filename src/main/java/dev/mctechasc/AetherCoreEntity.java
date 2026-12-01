@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
+import javax.annotation.Nullable;
 import java.util.ArrayDeque;
 import java.util.HashSet;
 import java.util.Set;
@@ -47,24 +48,33 @@ final class AetherCoreEntity extends BlockEntity {
     }
 
     void markStone(ServerLevel level, ItemStack offered) {
-        if (targetOffset == null && selectNextStone(level)) {
+        if (targetOffset != null) return;
+        var target = findStone(level, null);
+        if (target != null) {
             deposit = offered.split(1);
-            startMark(level);
+            startMark(level, target);
         }
     }
 
-    private void startMark(ServerLevel level) {
+    private record Target(BlockPos offset, Direction direction) {}
+
+    private void startMark(ServerLevel level, Target target) {
+        targetOffset = target.offset();
+        travelDirection = target.direction();
         phaseStart = level.getGameTime();
         updateRail(level, true);
         level.scheduleTick(worldPosition, getBlockState().getBlock(), 1);
     }
 
-    private boolean selectNextStone(ServerLevel level) {
+    // Keep an existing mark if any eligible route still reaches it. Otherwise use the first stone in route order.
+    @Nullable
+    private Target findStone(ServerLevel level, @Nullable BlockPos preferred) {
         record Step(BlockPos offset, int distance) {}
         var frontier = new ArrayDeque<Step>();
         var visited = new HashSet<BlockPos>();
         frontier.add(new Step(BlockPos.ZERO, 0));
         visited.add(BlockPos.ZERO);
+        Target first = null;
         while (!frontier.isEmpty()) {
             var from = frontier.removeFirst();
             if (from.distance() >= AetherCoreBlock.REACH) break;
@@ -75,16 +85,15 @@ final class AetherCoreEntity extends BlockEntity {
                 if (!level.isLoaded(pos)) continue;
                 var state = level.getBlockState(pos);
                 if (state.is(Blocks.STONE)) {
-                    targetOffset = offset;
-                    travelDirection = side;
-                    return true;
+                    if (preferred == null || offset.equals(preferred)) return new Target(offset, side);
+                    if (first == null) first = new Target(offset, side);
+                } else if (!state.isAir() || !clearedOffsets.contains(offset)) {
+                    continue;
                 }
-                if (state.isAir() && clearedOffsets.contains(offset)) {
-                    frontier.addLast(new Step(offset, from.distance() + 1));
-                }
+                frontier.addLast(new Step(offset, from.distance() + 1));
             }
         }
-        return false;
+        return first;
     }
 
     boolean marksIntactStone(Level level) {
@@ -100,31 +109,42 @@ final class AetherCoreEntity extends BlockEntity {
 
     void advance(ServerLevel level) {
         if (targetOffset == null) return;
-        BlockPos stone = worldPosition.offset(targetOffset);
-        if (!folding && !level.getBlockState(stone).is(Blocks.STONE)) {
-            if (selectNextStone(level)) startMark(level);
-            else waitForDeposit(level);
-            return;
-        }
         long remaining = phaseStart + (folding ? FOLD_TICKS : MARK_TICKS) - level.getGameTime();
-        if (remaining > 0) {
-            level.scheduleTick(worldPosition, getBlockState().getBlock(), folding ? (int) remaining : 1);
-            return;
-        }
-        if (!folding && level.removeBlock(stone, false)) {
-            folding = true;
-            phaseStart = level.getGameTime();
-            setChanged();
-            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
-            level.scheduleTick(worldPosition, getBlockState().getBlock(), FOLD_TICKS);
-            return;
-        }
         if (folding) {
+            if (remaining > 0) {
+                level.scheduleTick(worldPosition, getBlockState().getBlock(), (int) remaining);
+                return;
+            }
             releaseFoldedStone(level);
             clearedOffsets.add(targetOffset);
             hasAbsorbedStone = true;
+            waitForDeposit(level);
+            return;
         }
-        waitForDeposit(level);
+
+        var stone = worldPosition.offset(targetOffset);
+        boolean intact = level.getBlockState(stone).is(Blocks.STONE);
+        if (intact && remaining > 0) {
+            level.scheduleTick(worldPosition, getBlockState().getBlock(), 1);
+            return;
+        }
+
+        var target = findStone(level, intact ? targetOffset : null);
+        if (target != null && !target.offset().equals(targetOffset)) {
+            startMark(level, target);
+            return;
+        }
+        if (target == null || !level.removeBlock(stone, false)) {
+            var refund = cancelDeposit(level);
+            if (!refund.isEmpty()) drop(level, worldPosition.above(), 0, refund);
+            return;
+        }
+
+        folding = true;
+        phaseStart = level.getGameTime();
+        setChanged();
+        level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        level.scheduleTick(worldPosition, getBlockState().getBlock(), FOLD_TICKS);
     }
 
     private void waitForDeposit(ServerLevel level) {
