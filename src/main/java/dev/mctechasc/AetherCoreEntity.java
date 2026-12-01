@@ -27,6 +27,7 @@ final class AetherCoreEntity extends BlockEntity {
     private BlockPos targetOffset;
     private Direction travelDirection;
     private boolean folding;
+    private boolean hasAbsorbedStone;
     private long phaseStart;
 
     AetherCoreEntity(BlockPos pos, BlockState state) {
@@ -37,6 +38,11 @@ final class AetherCoreEntity extends BlockEntity {
     Direction travelDirection() { return travelDirection; }
     boolean folding() { return folding; }
     long phaseStart() { return phaseStart; }
+
+    boolean acceptsDeposit(ItemStack stack) {
+        var aether = ComputerUpload.AETHER.get();
+        return hasAbsorbedStone ? stack.is(aether) : aether.isMatter(stack);
+    }
 
     boolean markStone(ServerLevel level) {
         if (targetOffset != null) return false;
@@ -75,7 +81,6 @@ final class AetherCoreEntity extends BlockEntity {
         }
         BlockPos stone = worldPosition.offset(targetOffset);
         if (!folding && level.getBlockState(stone).is(Blocks.STONE) && level.removeBlock(stone, false)) {
-            clearedOffsets.add(targetOffset);
             folding = true;
             phaseStart = level.getGameTime();
             setChanged();
@@ -83,7 +88,11 @@ final class AetherCoreEntity extends BlockEntity {
             level.scheduleTick(worldPosition, getBlockState().getBlock(), FOLD_TICKS);
             return;
         }
-        releaseFoldedStone(level);
+        if (folding) {
+            releaseFoldedStone(level);
+            clearedOffsets.add(targetOffset);
+            hasAbsorbedStone = true;
+        }
         targetOffset = null;
         travelDirection = null;
         folding = false;
@@ -120,6 +129,7 @@ final class AetherCoreEntity extends BlockEntity {
     private void saveMark(CompoundTag tag) {
         // NeoForge skips empty update packets. Send the waiting state to clear the client fold.
         tag.putBoolean("folding", folding);
+        tag.putBoolean("has_absorbed_stone", hasAbsorbedStone);
         if (targetOffset != null) {
             tag.putString("target", travelDirection.getSerializedName());
             tag.putLong("target_offset", targetOffset.asLong());
@@ -140,6 +150,7 @@ final class AetherCoreEntity extends BlockEntity {
                     : BlockPos.ZERO.relative(travelDirection);
         }
         folding = targetOffset != null && tag.getBoolean("folding");
+        hasAbsorbedStone = tag.getBoolean("has_absorbed_stone");
         phaseStart = tag.getLong("phase_start");
     }
 
