@@ -12,6 +12,10 @@ Use a Java 21 JDK. Run `gradlew.bat build` on Windows or `./gradlew build` on ma
 
 Open **Ingredients** in Creative to find Aether Matter, Aether Liquid, and Aether Gas. Each form has its own inventory icon and keeps its form in storage. [Icons and give commands](docs/aether/brief.md)
 
+Place an **Aether Core** beside ordinary stone and use one Aether Matter on it. The front rail lights up and a stepped mint line marks the stone. Use the Core with an empty hand while the stone is still marked to cancel and recover your deposit.
+
+When the stone folds, walk into its footprint to collect the Matter and Liquid. One mint square on the rail means the Core is waiting. Use one Matter, Liquid, or Gas to pay for another stone. The Core follows face-connected routes through stone and the spaces it cleared, starting with the nearest stones. Each placement reaches eight face steps. Move the Core closer to continue beyond that layer.
+
 ## Take a first visit
 
 1. Find **Computer** in the **Redstone Blocks** creative tab, or use `/give @s mctechasc:computer`.
