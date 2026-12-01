@@ -2,7 +2,7 @@
 
 ## Aether Core absorption
 
-In a fresh Survival world on Minecraft 1.21.1 and NeoForge 21.1.217, the player placed an Aether Core with ordinary stone on its east face. The client held the same standing-height camera at a 70° field of view for the first conversion.
+In a fresh Survival world on Minecraft 1.21.1 and NeoForge 21.1.217, the player placed an Aether Core with ordinary stone on its east face. The client held the same standing-height camera at a 70° field of view for the first conversion. The screenshots show the final run on `f6923fb`.
 
 | Player action | Observed in the client |
 | --- | --- |
