@@ -1,8 +1,12 @@
 package dev.mctechasc.tests;
 
+import static dev.mctechasc.AetherCoreBlock.REACH;
+import static dev.mctechasc.AetherForm.*;
+import static dev.mctechasc.tests.AetherCoreTestFixture.*;
+
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -16,9 +20,6 @@ import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-import static dev.mctechasc.AetherCoreBlock.REACH;
-import static dev.mctechasc.tests.AetherCoreTestFixture.*;
-
 @GameTestHolder("mctechasc_tests")
 @PrefixGameTestTemplate(false)
 public class AetherCoreReachGameTests {
@@ -30,7 +31,7 @@ public class AetherCoreReachGameTests {
         var spare = CORE.west();
         for (var pos : new BlockPos[]{marked, next, spare}) test.setBlock(pos.below(), Blocks.SMOOTH_STONE);
         test.setBlock(marked, Blocks.STONE);
-        deposit(test, player, aether(MATTER, 1));
+        deposit(test, player, MATTER.stack(1));
         test.assertTrue(player.getMainHandItem().isEmpty(), "The marked stone must already have a deposit");
         test.assertBlockProperty(CORE, BlockStateProperties.LIT, true);
         test.setBlock(spare, Blocks.STONE);
@@ -71,7 +72,7 @@ public class AetherCoreReachGameTests {
         var replacement = CORE.east();
         test.setBlock(marked, Blocks.STONE);
         test.setBlock(replacement, Blocks.STONE);
-        var paid = aether(MATTER, 1);
+        var paid = MATTER.stack(1);
         paid.set(DataComponents.CUSTOM_NAME, Component.literal("First deposit"));
         deposit(test, player, paid.copy());
         player.gameMode.destroyBlock(test.absolutePos(marked));
@@ -101,7 +102,7 @@ public class AetherCoreReachGameTests {
         var sequence = test.startSequence();
         absorb(test, sequence, player, passage);
         sequence.thenExecute(() -> {
-                    deposit(test, player, aether(LIQUID, 1));
+                    deposit(test, player, LIQUID.stack(1));
                     test.assertTrue(player.getMainHandItem().isEmpty(), "The distant stone must receive the deposit");
                     test.setBlock(passage, Blocks.STONE_BRICKS);
                     test.setBlock(alternate, Blocks.STONE);
@@ -125,7 +126,7 @@ public class AetherCoreReachGameTests {
         var sequence = test.startSequence();
         absorb(test, sequence, player, passage);
         sequence.thenExecute(() -> {
-                    deposit(test, player, aether(MATTER, 1));
+                    deposit(test, player, MATTER.stack(1));
                     test.setBlock(passage, Blocks.STONE_BRICKS);
                     for (var pos : new BlockPos[]{CORE.north(), passage.north(), distant.north()}) {
                         test.setBlock(pos, Blocks.STONE);
@@ -145,7 +146,7 @@ public class AetherCoreReachGameTests {
         var first = CORE.west();
         var marked = CORE.north();
         var replacement = CORE.east();
-        var gas = aether(GAS, 1);
+        var gas = GAS.stack(1);
         gas.set(DataComponents.CUSTOM_NAME, Component.literal("Reserved gas"));
         test.setBlock(first, Blocks.STONE);
         var sequence = test.startSequence();
@@ -207,7 +208,7 @@ public class AetherCoreReachGameTests {
                     player.teleportTo(standing.getX() + 0.5, standing.getY(), standing.getZ() + 0.5);
                     CableTestFixture.use(player, test.absolutePos(beyond), Direction.EAST);
                     test.assertBlockPresent(coreBlock, moved);
-                    deposit(test, player, moved, aether(MATTER, 1));
+                    deposit(test, player, moved, MATTER.stack(1));
                 })
                 .thenWaitUntil(() -> {
                     test.assertBlockPresent(Blocks.AIR, beyond);

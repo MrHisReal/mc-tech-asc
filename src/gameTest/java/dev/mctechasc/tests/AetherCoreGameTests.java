@@ -1,15 +1,14 @@
 package dev.mctechasc.tests;
 
-import net.minecraft.core.BlockPos;
+import static dev.mctechasc.AetherForm.MATTER;
+import static dev.mctechasc.tests.AetherCoreTestFixture.*;
+
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -20,30 +19,18 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public class AetherCoreGameTests {
     @GameTest(template = "cable_room", timeoutTicks = 400)
     public static void oneMatterDepositAbsorbsOneStone(GameTestHelper test) {
-        var core = new BlockPos(3, 2, 3);
-        var footprint = core.east();
-        var player = test.makeMockServerPlayerInLevel();
-        player.setGameMode(GameType.SURVIVAL);
+        var footprint = CORE.east();
+        var player = placeCore(test);
         var level = test.getLevel();
-        var base = test.absolutePos(core);
-        test.setBlock(core.below(), Blocks.SMOOTH_STONE);
-        test.setBlock(footprint.below(), Blocks.SMOOTH_STONE);
+        var base = test.absolutePos(CORE);
+        test.setBlock(footprint.below(), Blocks.AIR);
         test.setBlock(footprint, Blocks.STONE);
-        var standing = base.north(2);
-        player.teleportTo(standing.getX() + 0.5, standing.getY(), standing.getZ() + 0.5);
-        test.setBlock(core.north(2).below(), Blocks.SMOOTH_STONE);
-        var coreItem = BuiltInRegistries.ITEM.get(ResourceLocation.parse("mctechasc:aether_core"));
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(coreItem));
-        CableTestFixture.use(player, base.below(), Direction.UP);
-        test.assertTrue(level.getBlockState(base).getBlock().asItem() == coreItem && !level.isEmptyBlock(base),
-                "The player must be able to place an Aether Core");
 
         var aether = BuiltInRegistries.ITEM.get(ResourceLocation.parse("mctechasc:aether"));
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(aether, 3));
-        CableTestFixture.use(player, base, Direction.NORTH);
+        deposit(test, player, MATTER.stack(3));
         test.assertTrue(player.getMainHandItem().getCount() == 2, "One deposit must spend one Matter");
         test.assertBlockPresent(Blocks.STONE, footprint);
-        test.setBlock(core.south(), Blocks.STONE);
+        test.setBlock(CORE.south(), Blocks.STONE);
         var drops = new AABB(test.absolutePos(footprint));
         test.startSequence()
                 .thenWaitUntil(() -> {
@@ -51,11 +38,13 @@ public class AetherCoreGameTests {
                     test.assertTrue(level.getEntitiesOfClass(ItemEntity.class, drops).size() >= 2,
                             "Both forms must fall in the cleared footprint");
                 })
-                .thenExecute(() -> test.setBlock(core.west(), Blocks.STONE))
+                .thenExecute(() -> test.setBlock(CORE.west(), Blocks.STONE))
                 .thenIdle(100)
                 .thenExecute(() -> {
-                    test.assertBlockPresent(Blocks.STONE, core.south());
-                    test.assertBlockPresent(Blocks.STONE, core.west());
+                    test.assertBlockPresent(Blocks.STONE, CORE.south());
+                    test.assertBlockPresent(Blocks.STONE, CORE.west());
+                    test.assertTrue(level.getEntitiesOfClass(ItemEntity.class, drops).size() >= 2,
+                            "Both drops must still be collectible inside the unsupported footprint");
                     var pickup = test.absolutePos(footprint);
                     player.teleportTo(pickup.getX() + 0.5, pickup.getY(), pickup.getZ() + 0.5);
                     // Mock connections have no client movement loop to drive the player's pickup tick.

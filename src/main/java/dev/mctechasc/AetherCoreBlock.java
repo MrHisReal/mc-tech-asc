@@ -54,11 +54,11 @@ public final class AetherCoreBlock extends HorizontalDirectionalBlock implements
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
-        if (!(level.getBlockEntity(pos) instanceof AetherCoreEntity core) || !core.acceptsDeposit(stack)) {
+        if (!(level.getBlockEntity(pos) instanceof AetherCoreEntity core) || !core.acceptsForm(stack)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
-        if (level instanceof ServerLevel server) {
-            core.markStone(server, stack);
+        if (level instanceof ServerLevel server && !core.markStone(server, stack, player)) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
@@ -69,7 +69,7 @@ public final class AetherCoreBlock extends HorizontalDirectionalBlock implements
         if (player.getMainHandItem().isEmpty() && level.getBlockEntity(pos) instanceof AetherCoreEntity core
                 && core.marksIntactStone(level)) {
             if (level instanceof ServerLevel server) {
-                player.setItemInHand(InteractionHand.MAIN_HAND, core.cancelDeposit(server));
+                core.cancelDeposit(server);
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
@@ -87,7 +87,7 @@ public final class AetherCoreBlock extends HorizontalDirectionalBlock implements
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moving) {
         if (!next.is(this) && level instanceof ServerLevel server
                 && level.getBlockEntity(pos) instanceof AetherCoreEntity core) {
-            core.releaseFoldedStone(server);
+            core.onBroken(server);
         }
         super.onRemove(state, level, pos, next, moving);
     }

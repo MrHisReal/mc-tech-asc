@@ -1,7 +1,9 @@
 package dev.mctechasc.tests;
 
+import static dev.mctechasc.AetherForm.*;
 import static dev.mctechasc.tests.AetherCoreTestFixture.*;
 
+import dev.mctechasc.AetherForm;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.ItemStack;
@@ -27,21 +29,17 @@ public class AetherCoreDepositGameTests {
         verifyRepeatDeposit(test, GAS);
     }
 
-    private static void verifyRepeatDeposit(GameTestHelper test, int form) {
+    private static void verifyRepeatDeposit(GameTestHelper test, AetherForm form) {
         var player = placeCore(test);
         var first = CORE.east();
         var next = CORE.south();
         var spare = CORE.west();
         test.setBlock(first, Blocks.STONE);
-        deposit(test, player, aether(MATTER, 1));
-        test.startSequence()
-                .thenWaitUntil(() -> {
-                    test.assertBlockPresent(Blocks.AIR, first);
-                    assertWaiting(test);
-                })
-                .thenExecute(() -> {
+        var sequence = test.startSequence();
+        absorb(test, sequence, player, first);
+        sequence.thenExecute(() -> {
                     test.setBlock(next, Blocks.STONE);
-                    var chosen = aether(form, 3);
+                    var chosen = form.stack(3);
                     deposit(test, player, chosen.copy());
                     var held = player.getMainHandItem();
                     test.assertTrue(held.getCount() == 2 && ItemStack.isSameItemSameComponents(held, chosen),
@@ -65,8 +63,8 @@ public class AetherCoreDepositGameTests {
         var player = placeCore(test);
         var stone = CORE.east();
         test.setBlock(stone, Blocks.STONE);
-        for (int form : new int[] {LIQUID, GAS}) {
-            var offered = aether(form, 3);
+        for (AetherForm form : new AetherForm[] {LIQUID, GAS}) {
+            var offered = form.stack(3);
             deposit(test, player, offered.copy());
             test.assertTrue(ItemStack.matches(player.getMainHandItem(), offered),
                     "A newly placed Core must leave the offered " + offered.getDescriptionId() + " stack intact");
@@ -76,7 +74,7 @@ public class AetherCoreDepositGameTests {
                 .thenIdle(100)
                 .thenExecute(() -> {
                     test.assertBlockPresent(Blocks.STONE, stone);
-                    deposit(test, player, aether(MATTER, 1));
+                    deposit(test, player, MATTER.stack(1));
                     test.assertTrue(player.getMainHandItem().isEmpty(), "Starting the Core must spend one Matter");
                 })
                 .thenWaitUntil(() -> {

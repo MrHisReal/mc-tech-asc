@@ -1,5 +1,8 @@
 package dev.mctechasc.tests;
 
+import static dev.mctechasc.AetherForm.*;
+import static dev.mctechasc.tests.AetherCoreTestFixture.*;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
@@ -8,13 +11,13 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration;
+import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
-
-import static dev.mctechasc.tests.AetherCoreTestFixture.*;
 
 @GameTestHolder("mctechasc_tests")
 @PrefixGameTestTemplate(false)
@@ -77,6 +80,100 @@ public class AetherCoreRouteGameTests {
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Blocks.STONE));
         CableTestFixture.use(player, test.absolutePos(support), face);
         test.assertBlockPresent(Blocks.STONE, support.relative(face));
+    }
+
+    @GameTest(template = "cable_room", timeoutTicks = 300)
+    public static void earlierSavedPassagesStillCarryTheNextDeposit(GameTestHelper test) {
+        var player = placeCore(test);
+        var pos = test.absolutePos(CORE);
+        test.setBlock(CORE, Blocks.AIR);
+        var source = player.createCommandSourceStack().withPermission(2);
+        var legacy = "mctechasc:aether_core{has_absorbed_stone:1b,cleared_offsets:[L;"
+                + BlockPos.ZERO.east().asLong() + "L]}";
+        test.getLevel().getServer().getCommands().performPrefixedCommand(source,
+                "setblock " + pos.getX() + " " + pos.getY() + " " + pos.getZ() + " " + legacy);
+        var beyond = CORE.east(2);
+        test.setBlock(beyond, Blocks.STONE);
+        deposit(test, player, GAS.stack(1));
+        test.assertTrue(player.getMainHandItem().isEmpty(), "The loaded Core must accept Gas across its saved passage");
+        test.startSequence().thenWaitUntil(() -> test.assertBlockPresent(Blocks.AIR, beyond)).thenSucceed();
+    }
+
+    @GameTest(template = "cable_room", timeoutTicks = 300)
+    public static void unloadedCoreReleasesItsMarkAcrossAChunkBoundary(GameTestHelper test) {
+        var player = placeCore(test);
+        var level = test.getLevel();
+        // Outside the GameTest's forced chunks, a one-time block edit lets both chunks unload normally.
+        var chunk = new ChunkPos(test.absolutePos(CORE).east(1024));
+        var first = chunk.getBlockAt(15, 200, 8);
+        var stone = first.east();
+        var second = stone.east();
+        var core = test.getBlockState(CORE);
+        level.setBlockAndUpdate(first, core);
+        level.setBlockAndUpdate(second, core);
+        level.setBlockAndUpdate(stone, Blocks.STONE.defaultBlockState());
+        player.setItemInHand(InteractionHand.MAIN_HAND, MATTER.stack(1));
+        CableTestFixture.use(player, first, Direction.NORTH);
+        test.assertTrue(player.getMainHandItem().isEmpty(), "The first Core must mark the shared stone");
+        test.startSequence().thenWaitUntil(() ->
+                test.assertTrue(!level.isLoaded(first) && !level.isLoaded(second), "Both edited chunks must unload")
+        ).thenExecute(() -> {
+            player.setItemInHand(InteractionHand.MAIN_HAND, MATTER.stack(1));
+            CableTestFixture.use(player, second, Direction.NORTH);
+            test.assertTrue(player.getMainHandItem().isEmpty(), "An unloaded Core must release its mark");
+            test.assertFalse(level.isLoaded(first), "Searching for stone must leave the first Core's chunk unloaded");
+            level.removeBlock(second, false);
+            level.removeBlock(first, false);
+            level.removeBlock(stone, false);
+        }).thenSucceed();
+    }
+
+    @GameTest(template = "cable_room", timeoutTicks = 300)
+    public static void nearbyCoresCannotShareAMarkOrInheritTheOthersPassage(GameTestHelper test) {
+        var player = placeCore(test);
+        var passage = CORE.east();
+        var other = passage.north();
+        var beyond = passage.east();
+        test.setBlock(other, test.getBlockState(CORE));
+        test.setBlock(passage, Blocks.STONE);
+        var sequence = test.startSequence();
+        absorb(test, sequence, player, passage);
+        sequence.thenExecute(() -> {
+            placeStone(test, player, other, Direction.SOUTH);
+            deposit(test, player, MATTER.stack(1));
+            deposit(test, player, other, MATTER.stack(1));
+            test.assertTrue(player.getMainHandItem().getCount() == 1, "The second Core must decline a shared mark");
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            CableTestFixture.use(player, test.absolutePos(CORE), Direction.NORTH);
+        }).thenIdle(80).thenExecute(() -> {
+            test.assertBlockPresent(Blocks.STONE, passage);
+            deposit(test, player, other, MATTER.stack(1));
+        }).thenWaitUntil(() -> {
+            test.assertBlockPresent(Blocks.AIR, passage);
+            test.assertBlockProperty(other, BlockStateProperties.LIT, false);
+        }).thenExecute(() -> {
+            test.setBlock(beyond, Blocks.STONE);
+            tryUnreachableDeposit(test, player);
+            deposit(test, player, other, MATTER.stack(1));
+        }).thenWaitUntil(() -> test.assertBlockPresent(Blocks.AIR, beyond)).thenSucceed();
+    }
+
+    @GameTest(template = "cable_room", timeoutTicks = 300)
+    public static void miningARefilledFootprintCutsTheRoute(GameTestHelper test) {
+        var player = placeCore(test);
+        var passage = CORE.east();
+        var beyond = passage.east();
+        test.setBlock(passage, Blocks.STONE);
+        test.setBlock(beyond, Blocks.STONE);
+        var sequence = test.startSequence();
+        absorb(test, sequence, player, passage);
+        sequence.thenExecute(() -> {
+            placeStone(test, player, beyond, Direction.WEST);
+            player.gameMode.destroyBlock(test.absolutePos(passage));
+            test.assertBlockPresent(Blocks.AIR, passage);
+            tryUnreachableDeposit(test, player);
+            test.assertBlockPresent(Blocks.STONE, beyond);
+        }).thenSucceed();
     }
 
     @GameTest(template = "cable_room", timeoutTicks = 300)
