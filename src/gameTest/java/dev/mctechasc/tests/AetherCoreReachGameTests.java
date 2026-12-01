@@ -66,6 +66,24 @@ public class AetherCoreReachGameTests {
     }
 
     @GameTest(template = "cable_room", timeoutTicks = 200)
+    public static void refillingAMinedMarkBeforeTheNextTickRechecksRouteOrder(GameTestHelper test) {
+        var player = placeCore(test);
+        var marked = CORE.east();
+        var nearerInOrder = CORE.north();
+        test.setBlock(marked, Blocks.STONE);
+        deposit(test, player, MATTER.stack(1));
+        test.startSequence().thenIdle(35).thenExecute(() -> {
+            test.setBlock(nearerInOrder, Blocks.STONE);
+            player.gameMode.destroyBlock(test.absolutePos(marked));
+            test.setBlock(marked, Blocks.STONE);
+        }).thenWaitUntil(() -> {
+            assertWaiting(test);
+            test.assertBlockPresent(Blocks.STONE, marked);
+            test.assertTrue(hasAetherDrops(test, nearerInOrder), "The new mark must follow route order");
+        }).thenSucceed();
+    }
+
+    @GameTest(template = "cable_room", timeoutTicks = 200)
     public static void cancellingTheReplacementMarkReturnsTheOriginalDeposit(GameTestHelper test) {
         var player = placeCore(test);
         var marked = CORE.north();

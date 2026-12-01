@@ -67,7 +67,10 @@ final class AetherCoreRenderer implements BlockEntityRenderer<AetherCoreEntity> 
             var side = mark.direction();
             var front = core.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
             var face = exposedFace(level, target, side, front);
-            renderSeam(pose, buffers.getBuffer(MINT), side, face, Mth.clamp(age / 10, 0, 1));
+            // A tunnel can expose just the face looking back down the cleared passage.
+            var travel = face.getAxis() != side.getAxis() ? side
+                    : face.getAxis().isVertical() ? front : face.getClockWise();
+            renderSeam(pose, buffers.getBuffer(MINT), travel, face, Mth.clamp(age / 10, 0, 1));
         }
         pose.popPose();
     }
@@ -93,6 +96,7 @@ final class AetherCoreRenderer implements BlockEntityRenderer<AetherCoreEntity> 
                 return face;
             }
         }
+        if (!level.getBlockState(stone.relative(side.getOpposite())).canOcclude()) return side.getOpposite();
         return preferred;
     }
 

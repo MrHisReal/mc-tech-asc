@@ -12,6 +12,8 @@ In a fresh Survival world on Minecraft 1.21.1 and NeoForge 21.1.217, the player 
 
 In a second run, the player left the east-side drops on the ground and marked the west stone three times, paying with Matter, Liquid, then Gas. Each empty-hand tap returned one unit of the same form. From the fixed camera, the seam disappeared, the rail returned to one square, and the west stone stayed intact. The player could still walk east to collect the first yield. [Gas deposit](playtest/aether-core/marked-gas.png) · [After cancellation](playtest/aether-core/cancelled-gas.png)
 
+In a follow-up Survival run, the player aimed at the Core with four Matter and held Use for 7.5 seconds. Only the east stone folded. The west stone stayed intact, the rail returned to waiting, and three Matter remained in the stack. A fresh press with a single Matter then marked a stone at the end of an enclosed passage. Holding Use with the now-empty hand kept the mark active. The stepped seam appeared on the only exposed face before the stone folded. [Tunnel before deposit](playtest/aether-core/tunnel-waiting.png) · [Marked tunnel face](playtest/aether-core/tunnel-marked.png)
+
 ## Field-service terminal visit
 
 Two Minecraft Java 1.21.1 clients running NeoForge 21.1.217 shared a fresh Creative world over loopback. The west-facing computer stood at `(0, 100, 0)`. A lamp touched its north face, and three straight cables joined its rear socket to a lamp at `(4, 100, 0)`. The physical lever was the only power source.

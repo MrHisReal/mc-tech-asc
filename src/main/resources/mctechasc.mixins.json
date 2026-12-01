@@ -4,5 +4,6 @@
   "package": "dev.mctechasc.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": ["RedstoneLampMixin", "ServerLevelMixin"],
+  "client": ["CoreUseMixin"],
   "injectors": {"defaultRequire": 1}
 }

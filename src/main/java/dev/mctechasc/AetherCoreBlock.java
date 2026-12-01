@@ -51,6 +51,13 @@ public final class AetherCoreBlock extends HorizontalDirectionalBlock implements
         return new AetherCoreEntity(pos, state);
     }
 
+    public static boolean requiresFreshUse(Level level, BlockPos pos, Player player) {
+        if (!(level.getBlockEntity(pos) instanceof AetherCoreEntity core)) return false;
+        var main = player.getMainHandItem();
+        return core.acceptsForm(main) || core.acceptsForm(player.getOffhandItem())
+                || (main.isEmpty() && core.marksIntactStone(level));
+    }
+
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {

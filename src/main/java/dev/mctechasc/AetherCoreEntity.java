@@ -35,6 +35,7 @@ final class AetherCoreEntity extends BlockEntity {
     private ItemStack deposit = ItemStack.EMPTY;
     @Nullable private UUID depositor;
     private boolean folding;
+    private boolean markInvalidated;
     private boolean hasAbsorbedStone;
     private long phaseStart;
 
@@ -65,6 +66,7 @@ final class AetherCoreEntity extends BlockEntity {
         releaseMark(level);
         AetherCoreRoutes.get(level).reserve(worldPosition.offset(target.offset()), this);
         this.target = target;
+        markInvalidated = false;
         phaseStart = level.getGameTime();
         updateRail(level, true);
         level.scheduleTick(worldPosition, getBlockState().getBlock(), 1);
@@ -104,7 +106,7 @@ final class AetherCoreEntity extends BlockEntity {
     }
 
     boolean marksIntactStone(Level level) {
-        if (target == null || folding || deposit.isEmpty()) return false;
+        if (target == null || folding || markInvalidated || deposit.isEmpty()) return false;
         var stone = worldPosition.offset(target.offset());
         return level.isLoaded(stone) && level.getBlockState(stone).is(Blocks.STONE)
                 && (!(level instanceof ServerLevel server) || AetherCoreRoutes.get(server).available(stone, this));
@@ -138,6 +140,11 @@ final class AetherCoreEntity extends BlockEntity {
         level.addFreshEntity(refund);
     }
 
+    void invalidateMark(ServerLevel level) {
+        markInvalidated = true;
+        level.blockEntityChanged(worldPosition);
+    }
+
     void advance(ServerLevel level) {
         if (target == null) return;
         long remaining = phaseStart + (folding ? FOLD_TICKS : MARK_TICKS) - level.getGameTime();
@@ -153,7 +160,7 @@ final class AetherCoreEntity extends BlockEntity {
         }
 
         var stone = worldPosition.offset(target.offset());
-        boolean intact = level.isLoaded(stone) && level.getBlockState(stone).is(Blocks.STONE)
+        boolean intact = !markInvalidated && level.isLoaded(stone) && level.getBlockState(stone).is(Blocks.STONE)
                 && AetherCoreRoutes.get(level).reserve(stone, this);
         if (intact && remaining > 0) {
             level.scheduleTick(worldPosition, getBlockState().getBlock(), 1);
@@ -161,17 +168,17 @@ final class AetherCoreEntity extends BlockEntity {
         }
 
         var next = findStone(level, intact ? target.offset() : null);
-        if (next != null && !next.offset().equals(target.offset())) {
+        if (next != null && (!intact || !next.offset().equals(target.offset()))) {
             startMark(level, next);
             return;
         }
+        releaseMark(level);
         if (next == null || !level.removeBlock(stone, false)) {
             if (!deposit.isEmpty()) level.addFreshEntity(itemAt(level, worldPosition.above(), 0, deposit));
             waitForDeposit(level);
             return;
         }
 
-        releaseMark(level);
         folding = true;
         if (level.isEmptyBlock(stone)) AetherCoreRoutes.get(level).record(stone, worldPosition);
         phaseStart = level.getGameTime();
@@ -183,6 +190,7 @@ final class AetherCoreEntity extends BlockEntity {
     private void waitForDeposit(ServerLevel level) {
         releaseMark(level);
         target = null;
+        markInvalidated = false;
         folding = false;
         deposit = ItemStack.EMPTY;
         depositor = null;
@@ -244,6 +252,7 @@ final class AetherCoreEntity extends BlockEntity {
         if (legacyClearedOffsets.length > 0) tag.putLongArray("cleared_offsets", legacyClearedOffsets);
         tag.putBoolean("world_footprints", true);
         if (depositor != null) tag.putUUID("depositor", depositor);
+        if (markInvalidated) tag.putBoolean("mark_invalidated", true);
         saveMark(tag, registries);
     }
 
@@ -272,6 +281,7 @@ final class AetherCoreEntity extends BlockEntity {
             target = new Target(offset, direction);
         }
         folding = target != null && tag.getBoolean("folding");
+        markInvalidated = tag.getBoolean("mark_invalidated");
         if (folding && !tag.getBoolean("world_footprints")) {
             legacyClearedOffsets = Arrays.copyOf(legacyClearedOffsets, legacyClearedOffsets.length + 1);
             legacyClearedOffsets[legacyClearedOffsets.length - 1] = target.offset().asLong();

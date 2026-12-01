@@ -38,9 +38,14 @@ public final class AetherCoreRoutes extends SavedData {
         marks.remove(stone, core);
     }
 
-    public static void blockChanged(ServerLevel level, BlockPos pos) {
-        var footprints = level.getDataStorage().get(FACTORY, NAME);
-        if (footprints != null && footprints.owners.remove(pos) != null) footprints.setDirty();
+    public static void blockChanged(ServerLevel level, BlockPos pos, boolean stoneRemoved) {
+        var routes = level.getDataStorage().get(FACTORY, NAME);
+        if (routes == null) return;
+        if (routes.owners.remove(pos) != null) routes.setDirty();
+        if (stoneRemoved) {
+            var core = routes.marks.remove(pos);
+            if (core != null) core.invalidateMark(level);
+        }
     }
 
     boolean belongsTo(BlockPos pos, BlockPos core) {

@@ -72,7 +72,22 @@ public class AetherCoreGameTests {
                 .thenIdle(100)
                 .thenExecute(() -> test.assertTrue(level.getBlockState(base.south()).is(Blocks.STONE)
                                 != level.getBlockState(base.west()).is(Blocks.STONE),
-                        "The remaining stone must stay intact after the second conversion"))
+                        "The remaining stone must stay intact after the second absorption"))
                 .thenSucceed();
+    }
+
+    @GameTest(template = "cable_room", timeoutTicks = 200)
+    public static void refillingAClearedFootprintLeavesTheCoreWaiting(GameTestHelper test) {
+        var player = placeCore(test);
+        var stone = CORE.east();
+        test.setBlock(stone, Blocks.STONE);
+        var sequence = test.startSequence();
+        absorb(test, sequence, player, stone);
+        sequence.thenExecute(() -> test.setBlock(stone, Blocks.STONE))
+                .thenIdle(100)
+                .thenExecute(() -> {
+                    test.assertBlockPresent(Blocks.STONE, stone);
+                    assertWaiting(test);
+                }).thenSucceed();
     }
 }

@@ -25,7 +25,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public class AetherCoreCancellationGameTests {
     @GameTest(template = "cable_room", timeoutTicks = 160)
-    public static void breakingAMarkedCoreReturnsPaymentAndReleasesTheStone(GameTestHelper test) {
+    public static void breakingAMarkedCoreReturnsDepositAndReleasesTheStone(GameTestHelper test) {
         var depositor = placeCore(test);
         var builder = playerAtCore(test);
         var stone = CORE.east();
@@ -38,12 +38,12 @@ public class AetherCoreCancellationGameTests {
         builder.gameMode.destroyBlock(test.absolutePos(CORE));
         test.assertBlockPresent(Blocks.AIR, CORE);
         test.assertBlockPresent(Blocks.STONE, stone);
-        test.assertTrue(ItemStack.matches(paid, depositor.getMainHandItem()), "Breaking a mark must return its payment");
+        test.assertTrue(ItemStack.matches(paid, depositor.getMainHandItem()), "Breaking a mark must return its deposit");
         deposit(test, depositor, other, paid.copy());
         test.assertTrue(depositor.getMainHandItem().isEmpty(), "The other Core must be able to mark the released stone");
         test.startSequence().thenWaitUntil(() -> test.assertBlockPresent(Blocks.AIR, stone)).thenExecute(() -> {
             builder.gameMode.destroyBlock(test.absolutePos(other));
-            test.assertTrue(depositor.getMainHandItem().isEmpty(), "A folding Core has already spent the payment");
+            test.assertTrue(depositor.getMainHandItem().isEmpty(), "A folding Core has already spent the deposit");
             test.assertTrue(dropsAt(test, stone).size() == 2, "Breaking during the fold must release its output");
         }).thenSucceed();
     }
