@@ -6,6 +6,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -55,10 +56,23 @@ final class AetherCoreBlock extends HorizontalDirectionalBlock implements Entity
         if (!(level.getBlockEntity(pos) instanceof AetherCoreEntity core) || !core.acceptsDeposit(stack)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
-        if (level instanceof ServerLevel server && core.markStone(server)) {
-            stack.shrink(1);
+        if (level instanceof ServerLevel server) {
+            core.markStone(server, stack);
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
+                                               Player player, BlockHitResult hit) {
+        if (player.getMainHandItem().isEmpty() && level.getBlockEntity(pos) instanceof AetherCoreEntity core
+                && core.marksIntactStone(level)) {
+            if (level instanceof ServerLevel server) {
+                player.setItemInHand(InteractionHand.MAIN_HAND, core.cancelDeposit(server));
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+        return InteractionResult.PASS;
     }
 
     @Override

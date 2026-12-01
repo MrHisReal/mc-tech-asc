@@ -8,6 +8,7 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -20,6 +21,7 @@ final class AetherCoreEntity extends BlockEntity {
             Direction.WEST, Direction.UP, Direction.DOWN};
 
     private Direction target;
+    private ItemStack deposit = ItemStack.EMPTY;
     private boolean folding;
     private boolean hasAbsorbedStone;
     private long phaseStart;
@@ -37,18 +39,31 @@ final class AetherCoreEntity extends BlockEntity {
         return hasAbsorbedStone ? stack.is(aether) : aether.isMatter(stack);
     }
 
-    boolean markStone(ServerLevel level) {
-        if (target != null) return false;
+    void markStone(ServerLevel level, ItemStack offered) {
+        if (target != null) return;
         for (Direction side : NEIGHBORS) {
             if (level.getBlockState(worldPosition.relative(side)).is(Blocks.STONE)) {
                 target = side;
+                deposit = offered.split(1);
                 phaseStart = level.getGameTime();
                 updateRail(level, true);
                 level.scheduleTick(worldPosition, getBlockState().getBlock(), MARK_TICKS);
-                return true;
+                return;
             }
         }
-        return false;
+    }
+
+    boolean marksIntactStone(Level level) {
+        return target != null && !folding && !deposit.isEmpty()
+                && level.getBlockState(worldPosition.relative(target)).is(Blocks.STONE);
+    }
+
+    ItemStack cancelDeposit(ServerLevel level) {
+        target = null;
+        var refund = deposit;
+        deposit = ItemStack.EMPTY;
+        updateRail(level, false);
+        return refund;
     }
 
     void advance(ServerLevel level) {
@@ -73,6 +88,7 @@ final class AetherCoreEntity extends BlockEntity {
         }
         target = null;
         folding = false;
+        deposit = ItemStack.EMPTY;
         updateRail(level, false);
     }
 
@@ -103,6 +119,7 @@ final class AetherCoreEntity extends BlockEntity {
         tag.putBoolean("folding", folding);
         tag.putBoolean("has_absorbed_stone", hasAbsorbedStone);
         if (target != null) {
+            if (!deposit.isEmpty()) tag.put("deposit", deposit.save(registries));
             tag.putString("target", target.getSerializedName());
             tag.putLong("phase_start", phaseStart);
         }
@@ -115,6 +132,7 @@ final class AetherCoreEntity extends BlockEntity {
         folding = target != null && tag.getBoolean("folding");
         hasAbsorbedStone = tag.getBoolean("has_absorbed_stone");
         phaseStart = tag.getLong("phase_start");
+        deposit = ItemStack.parseOptional(registries, tag.getCompound("deposit"));
     }
 
     @Override
