@@ -21,6 +21,7 @@ final class AetherCoreEntity extends BlockEntity {
 
     private Direction target;
     private boolean folding;
+    private boolean hasAbsorbedStone;
     private long phaseStart;
 
     AetherCoreEntity(BlockPos pos, BlockState state) {
@@ -30,6 +31,11 @@ final class AetherCoreEntity extends BlockEntity {
     Direction target() { return target; }
     boolean folding() { return folding; }
     long phaseStart() { return phaseStart; }
+
+    boolean acceptsDeposit(ItemStack stack) {
+        var aether = ComputerUpload.AETHER.get();
+        return hasAbsorbedStone ? stack.is(aether) : aether.isMatter(stack);
+    }
 
     boolean markStone(ServerLevel level) {
         if (target != null) return false;
@@ -61,7 +67,10 @@ final class AetherCoreEntity extends BlockEntity {
             level.scheduleTick(worldPosition, getBlockState().getBlock(), FOLD_TICKS);
             return;
         }
-        releaseFoldedStone(level);
+        if (folding) {
+            releaseFoldedStone(level);
+            hasAbsorbedStone = true;
+        }
         target = null;
         folding = false;
         updateRail(level, false);
@@ -92,6 +101,7 @@ final class AetherCoreEntity extends BlockEntity {
         super.saveAdditional(tag, registries);
         // NeoForge skips empty update packets. Send the waiting state to clear the client fold.
         tag.putBoolean("folding", folding);
+        tag.putBoolean("has_absorbed_stone", hasAbsorbedStone);
         if (target != null) {
             tag.putString("target", target.getSerializedName());
             tag.putLong("phase_start", phaseStart);
@@ -103,6 +113,7 @@ final class AetherCoreEntity extends BlockEntity {
         super.loadAdditional(tag, registries);
         target = Direction.byName(tag.getString("target"));
         folding = target != null && tag.getBoolean("folding");
+        hasAbsorbedStone = tag.getBoolean("has_absorbed_stone");
         phaseStart = tag.getLong("phase_start");
     }
 

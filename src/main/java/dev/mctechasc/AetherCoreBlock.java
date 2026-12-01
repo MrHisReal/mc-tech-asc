@@ -52,11 +52,10 @@ final class AetherCoreBlock extends HorizontalDirectionalBlock implements Entity
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
-        if (!ComputerUpload.AETHER.get().isMatter(stack)) {
+        if (!(level.getBlockEntity(pos) instanceof AetherCoreEntity core) || !core.acceptsDeposit(stack)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
-        if (level instanceof ServerLevel server && level.getBlockEntity(pos) instanceof AetherCoreEntity core
-                && core.markStone(server)) {
+        if (level instanceof ServerLevel server && core.markStone(server)) {
             stack.shrink(1);
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
